@@ -14,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -92,5 +93,9 @@ public class ProjectDataQueryService {
                                 .branchName(commit.getBranchName())
                                 .build()))
                 .orElse(Page.empty());
+    }
+
+    public List<String> getTeamSprints(UUID teamId) {
+        return taskRepository.findDistinctSprintsByTeamId(teamId);
     }
 }

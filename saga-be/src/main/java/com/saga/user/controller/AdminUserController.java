@@ -25,14 +25,6 @@ import java.util.List;
 @Tag(name = "03. Admin - User APIs", description = "Admin User Management (e.g., getting lists of lecturers)")
 public class AdminUserController {
 
-    @GetMapping("/students")
-    @Operation(summary = "Get Students (Paginated)", deprecated = true)
-    public ResponseEntity<ApiResponse<Page<UserResponseDTO>>> getStudents(Pageable pageable,
-            @RequestParam(required = false) String search, @RequestParam(required = false) String status) {
-        return ResponseEntity
-                .ok(ApiResponse.success(userQueryService.getAllUsers(pageable, search, status, "STUDENT"), "Success"));
-    }
-
     private final UserQueryService userQueryService;
     private final UserCommandService userCommandService;
 
@@ -41,25 +33,16 @@ public class AdminUserController {
         this.userCommandService = userCommandService;
     }
 
-    @GetMapping("/lecturers")
-    @Operation(summary = "Get Lecturers (Paginated)", description = "Lấy danh sách giảng viên có phân trang (dùng cho table).", deprecated = true)
-    public ResponseEntity<ApiResponse<Page<UserResponseDTO>>> getLecturers(Pageable pageable,
-            @RequestParam(required = false) String search, @RequestParam(required = false) String status) {
-        return ResponseEntity.ok(ApiResponse.success(
-                userQueryService.getAllUsers(pageable, search, status, "LECTURER"),
-                "Lấy danh sách giảng viên thành công"));
-    }
-
     @GetMapping("/lecturers/all")
-    @Operation(summary = "Get All Lecturers (Dropdown)", description = "Lấy toàn bộ danh sách giảng viên không phân trang (dùng cho dropdown).")
+    @Operation(summary = "Get All Lecturers (Dropdown)", description = "Fetch all lecturers without pagination (useful for dropdowns).")
     public ResponseEntity<ApiResponse<List<UserResponseDTO>>> getAllLecturers() {
         return ResponseEntity.ok(ApiResponse.success(
                 userQueryService.getAllLecturers(),
-                "Lấy danh sách giảng viên thành công"));
+                "Fetched lecturers successfully"));
     }
 
     @GetMapping
-    @Operation(summary = "Get All Users (Paginated)", description = "Ly danh sAch tA?t cA? ngAEAE!i dA1ng.")
+    @Operation(summary = "Get All Users (Paginated)", description = "Fetch all users with pagination and filters.")
     public ResponseEntity<ApiResponse<Page<UserResponseDTO>>> getAllUsers(Pageable pageable,
             @RequestParam(required = false) String search, @RequestParam(required = false) String status,
             @RequestParam(required = false) String role) {
@@ -68,7 +51,7 @@ public class AdminUserController {
     }
 
     @PutMapping("/{userId}/status")
-    @Operation(summary = "Update User Status", description = "CA?p nhA?t trA!ng thA!i ngAEAE!i dA1ng (ACTIVE, INACTIVE, BANNED).")
+    @Operation(summary = "Update User Status", description = "Update the status of a user (ACTIVE, INACTIVE, BANNED).")
     public ResponseEntity<ApiResponse<Void>> updateUserStatus(@PathVariable UUID userId,
             @RequestParam UserStatus status) {
         userCommandService.updateUserStatus(userId, status);

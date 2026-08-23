@@ -16,5 +16,6 @@ import java.util.UUID;
 public class TeamDetailDTO {
     private UUID id;
     private String name;
+    private UUID leaderId;
     private List<UserResponseDTO> members;
 }

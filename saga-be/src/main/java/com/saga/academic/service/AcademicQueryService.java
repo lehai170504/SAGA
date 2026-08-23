@@ -23,6 +23,8 @@ public interface AcademicQueryService {
 
     Page<TeamDTO> getCourseTeams(UUID courseId, UUID lecturerId, Pageable pageable, String search);
 
+    TeamDetailDTO getTeamDetailForLecturer(UUID courseId, UUID teamId, UUID lecturerId);
+
     Page<CourseDTO> getCoursesByStudent(UUID studentId, Pageable pageable, String search);
 
     TeamDetailDTO getMyTeamInCourse(UUID courseId, UUID studentId);

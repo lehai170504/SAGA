@@ -100,6 +100,25 @@ public class InitialSyncService {
                             task.setStatus(statusObj.get("name").asText());
                         }
 
+                        String sprintName = null;
+                        if (fields != null) {
+                            java.util.Iterator<String> fieldNames = fields.fieldNames();
+                            while (fieldNames.hasNext()) {
+                                String fieldName = fieldNames.next();
+                                JsonNode fieldValue = fields.get(fieldName);
+                                if (fieldValue != null && fieldValue.isArray() && fieldValue.size() > 0) {
+                                    JsonNode firstItem = fieldValue.get(0);
+                                    if (firstItem.has("state") && firstItem.has("name") && firstItem.has("id")) {
+                                        sprintName = firstItem.get("name").asText();
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        if (sprintName != null) {
+                            task.setSprintId(sprintName);
+                        }
+
                         taskRepository.save(task);
 
                         JiraTaskNode taskNode = jiraTaskNodeRepository.findByIssueKey(task.getIssueKey())

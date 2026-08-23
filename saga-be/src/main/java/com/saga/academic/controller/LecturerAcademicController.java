@@ -79,4 +79,13 @@ public class LecturerAcademicController {
         return ResponseEntity.ok(ApiResponse
                 .success(academicQueryService.getCourseTeams(courseId, lecturerId, pageable, search), "Success"));
     }
+
+    @GetMapping("/{courseId}/teams/{teamId}")
+    @Operation(summary = "Get Team Details", description = "Lấy thông tin chi tiết của một nhóm trong lớp, bao gồm danh sách thành viên và nhóm trưởng.")
+    public ResponseEntity<ApiResponse<com.saga.academic.dto.TeamDetailDTO>> getTeamDetail(
+            @PathVariable UUID courseId, @PathVariable UUID teamId) {
+        UUID lecturerId = getCurrentUser().getId();
+        return ResponseEntity.ok(ApiResponse
+                .success(academicQueryService.getTeamDetailForLecturer(courseId, teamId, lecturerId), "Success"));
+    }
 }

@@ -15,6 +15,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
+import java.util.List;
+import com.saga.project.service.ProjectDataQueryService;
+import org.springframework.security.core.Authentication;
 
 @RestController
 @RequestMapping("/api/v1/lecturer")
@@ -24,13 +27,16 @@ public class LecturerEvaluationController {
     private final EvaluationConfigService evaluationConfigService;
     private final EvaluationReportService evaluationReportService;
     private final OverrideService overrideService;
+    private final ProjectDataQueryService projectDataQueryService;
 
     public LecturerEvaluationController(EvaluationConfigService evaluationConfigService,
             EvaluationReportService evaluationReportService,
-            OverrideService overrideService) {
+            OverrideService overrideService,
+            ProjectDataQueryService projectDataQueryService) {
         this.evaluationConfigService = evaluationConfigService;
         this.evaluationReportService = evaluationReportService;
         this.overrideService = overrideService;
+        this.projectDataQueryService = projectDataQueryService;
     }
 
     @PutMapping("/courses/{courseId}/evaluation/weights")
@@ -65,5 +71,14 @@ public class LecturerEvaluationController {
 
         SprintReportDTO report = evaluationReportService.getSprintReport(courseId, teamId, sprintId);
         return ResponseEntity.ok(ApiResponse.success(report, "Fetched report successfully"));
+    }
+
+    @GetMapping("/teams/{teamId}/sprints")
+    @Operation(summary = "Get Sprints for Team", description = "Fetch a list of distinct Sprint IDs/Names available for the team")
+    public ResponseEntity<ApiResponse<List<String>>> getTeamSprints(@PathVariable UUID teamId, Authentication auth) {
+        UUID userId = UUID.fromString(auth.getPrincipal().toString());
+        projectDataQueryService.authorizeProjectAccess(userId, teamId, "LECTURER");
+        return ResponseEntity.ok(
+                ApiResponse.success(projectDataQueryService.getTeamSprints(teamId), "Fetched sprints successfully"));
     }
 }

@@ -130,9 +130,14 @@ public class AcademicQueryServiceImpl implements AcademicQueryService {
                         Optional<TeamMember> member = teamMemberRepository.findByTeamIdAndStudentId(t.getId(),
                                         studentId);
                         if (member.isPresent()) {
-                                List<UUID> memberIds = teamMemberRepository.findByTeamId(t.getId()).stream()
+                                List<TeamMember> teamMembers = teamMemberRepository.findByTeamId(t.getId());
+                                List<UUID> memberIds = teamMembers.stream()
                                                 .map(TeamMember::getStudentId)
                                                 .collect(Collectors.toList());
+                                UUID leaderId = teamMembers.stream()
+                                                .filter(m -> Boolean.TRUE.equals(m.getIsLeader()))
+                                                .map(TeamMember::getStudentId)
+                                                .findFirst().orElse(null);
 
                                 List<UserResponseDTO> members = userRepository.findAllById(memberIds).stream()
                                                 .map(u -> UserResponseDTO.builder()
@@ -146,9 +151,48 @@ public class AcademicQueryServiceImpl implements AcademicQueryService {
                                                                 .build())
                                                 .collect(Collectors.toList());
 
-                                return TeamDetailDTO.builder().id(t.getId()).name(t.getName()).members(members).build();
+                                return TeamDetailDTO.builder().id(t.getId()).name(t.getName()).leaderId(leaderId)
+                                                .members(members).build();
                         }
                 }
-                throw new IllegalArgumentException("Team not found for student in course");
+                throw new IllegalArgumentException("Student is not in any team in this course");
+        }
+
+        @Override
+        public TeamDetailDTO getTeamDetailForLecturer(UUID courseId, UUID teamId, UUID lecturerId) {
+                Course course = courseRepository.findById(courseId)
+                                .orElseThrow(() -> new IllegalArgumentException("Course not found"));
+                if (!course.getInstructorId().equals(lecturerId)) {
+                        throw new UnauthorizedException("Access Denied: Bạn không phụ trách lớp này.");
+                }
+
+                Team team = teamRepository.findById(teamId)
+                                .orElseThrow(() -> new IllegalArgumentException("Team not found"));
+                if (!team.getCourseId().equals(courseId)) {
+                        throw new IllegalArgumentException("Team does not belong to this course");
+                }
+
+                List<TeamMember> teamMembers = teamMemberRepository.findByTeamId(teamId);
+                List<UUID> memberIds = teamMembers.stream()
+                                .map(TeamMember::getStudentId)
+                                .collect(Collectors.toList());
+                UUID leaderId = teamMembers.stream()
+                                .filter(m -> Boolean.TRUE.equals(m.getIsLeader()))
+                                .map(TeamMember::getStudentId)
+                                .findFirst().orElse(null);
+
+                List<UserResponseDTO> members = userRepository.findAllById(memberIds).stream()
+                                .map(u -> UserResponseDTO.builder()
+                                                .id(u.getId())
+                                                .email(u.getEmail())
+                                                .name(u.getName())
+                                                .picture(u.getPicture())
+                                                .role(u.getRole() != null ? u.getRole().name() : null)
+                                                .status(u.getStatus() != null ? u.getStatus().name() : null)
+                                                .build())
+                                .collect(Collectors.toList());
+
+                return TeamDetailDTO.builder().id(team.getId()).name(team.getName()).leaderId(leaderId).members(members)
+                                .build();
         }
 }
