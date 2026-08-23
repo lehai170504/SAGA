@@ -31,6 +31,8 @@ import com.saga.academic.repository.JpaClassRepository;
 import com.saga.academic.entity.Class;
 import com.saga.user.repository.JpaStudentRepository;
 import com.saga.user.entity.Student;
+import com.saga.shared.annotation.LogAction;
+import com.saga.academic.entity.Semester;
 
 @Service
 public class CourseRosterService {
@@ -74,7 +76,7 @@ public class CourseRosterService {
     }
 
     private void validateActiveSemester(Course course) {
-        com.saga.academic.entity.Semester semester = semesterRepository.findById(course.getSemesterId())
+        Semester semester = semesterRepository.findById(course.getSemesterId())
                 .orElseThrow(() -> new IllegalArgumentException("Semester not found"));
         if (semester.getStartDate() == null || semester.getEndDate() == null) {
             throw new IllegalArgumentException("Semester dates are not set");
@@ -100,7 +102,7 @@ public class CourseRosterService {
     }
 
     @Transactional
-    @com.saga.shared.annotation.LogAction(actionType = "IMPORT_ROSTER")
+    @LogAction(actionType = "IMPORT_ROSTER")
     public void importRoster(UUID courseId, MultipartFile file) {
         Course course = getCourse(courseId);
         validateActiveSemester(course);

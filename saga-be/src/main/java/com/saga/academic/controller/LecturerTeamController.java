@@ -16,6 +16,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.UUID;
+import com.saga.academic.dto.UpdateTeamLeaderRequest;
 
 @RestController
 @RequestMapping("/api/v1/courses")
@@ -78,7 +79,7 @@ public class LecturerTeamController {
     public ResponseEntity<ApiResponse<Void>> updateTeamLeader(
             @PathVariable UUID courseId,
             @PathVariable UUID teamId,
-            @RequestBody com.saga.academic.dto.UpdateTeamLeaderRequest request) {
+            @RequestBody UpdateTeamLeaderRequest request) {
         User user = getCurrentUser();
         courseRosterService.updateTeamLeader(courseId, teamId, request.getNewLeaderStudentId(), user.getId());
         return ResponseEntity.ok(ApiResponse.success(null, "Team leader updated successfully"));

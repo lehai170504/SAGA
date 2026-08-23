@@ -24,6 +24,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import com.saga.project.service.SystemAuditLogService;
 
 @ExtendWith(MockitoExtension.class)
 public class AuthServiceTest {
@@ -44,7 +45,7 @@ public class AuthServiceTest {
     private JwtProviderService jwtProviderPort;
 
     @Mock
-    private com.saga.project.service.SystemAuditLogService auditLogService;
+    private SystemAuditLogService auditLogService;
 
     @InjectMocks
     private AuthService authService;

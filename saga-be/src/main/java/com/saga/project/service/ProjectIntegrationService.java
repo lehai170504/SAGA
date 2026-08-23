@@ -23,6 +23,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.data.redis.core.RedisTemplate;
 import java.util.concurrent.TimeUnit;
+import com.saga.shared.annotation.LogAction;
 
 @Service
 public class ProjectIntegrationService {
@@ -177,7 +178,7 @@ public class ProjectIntegrationService {
     }
 
     @Transactional
-    @com.saga.shared.annotation.LogAction(actionType = "LINK_JIRA_BOARD")
+    @LogAction(actionType = "LINK_JIRA_BOARD")
     public JiraBoard confirmJiraProject(UUID userId, UUID teamId, JiraConfirmRequest request) {
         checkLeaderPermission(userId, teamId);
 
@@ -273,7 +274,7 @@ public class ProjectIntegrationService {
     }
 
     @Transactional
-    @com.saga.shared.annotation.LogAction(actionType = "LINK_GITHUB_REPO")
+    @LogAction(actionType = "LINK_GITHUB_REPO")
     public List<GitRepo> confirmGithubRepos(UUID userId, UUID teamId, GithubConfirmRequest request) {
         checkLeaderPermission(userId, teamId);
 

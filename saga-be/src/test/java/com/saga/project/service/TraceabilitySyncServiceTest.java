@@ -22,6 +22,8 @@ import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import com.saga.project.repository.JpaJiraBoardRepository;
+import com.saga.shared.service.CloudinaryService;
 
 class TraceabilitySyncServiceTest {
 
@@ -47,10 +49,10 @@ class TraceabilitySyncServiceTest {
     private AiCommitAnalyzerService aiCommitAnalyzerService;
 
     @Mock
-    private com.saga.project.repository.JpaJiraBoardRepository jiraBoardRepository;
+    private JpaJiraBoardRepository jiraBoardRepository;
 
     @Mock
-    private com.saga.shared.service.CloudinaryService cloudinaryService;
+    private CloudinaryService cloudinaryService;
 
     @InjectMocks
     private TraceabilitySyncService traceabilitySyncService;
