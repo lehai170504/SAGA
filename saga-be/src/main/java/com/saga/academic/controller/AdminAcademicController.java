@@ -4,6 +4,8 @@ import com.saga.academic.dto.CreateSemesterRequest;
 import com.saga.academic.service.MasterDataService;
 import com.saga.academic.entity.Semester;
 import com.saga.shared.response.ApiResponse;
+import com.saga.user.dto.UserResponseDTO;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -41,6 +43,21 @@ public class AdminAcademicController {
     public ResponseEntity<ApiResponse<Page<CourseResponse>>> getCourses(Pageable pageable,
             @RequestParam(required = false) String search) {
         return ResponseEntity.ok(ApiResponse.success(courseService.getAllCourses(pageable), "Success"));
+    }
+
+    @GetMapping("/courses/{courseId}")
+    @Operation(summary = "Get Course Details")
+    public ResponseEntity<ApiResponse<CourseResponse>> getCourseById(@PathVariable UUID courseId) {
+        return ResponseEntity.ok(ApiResponse.success(courseService.getCourseById(courseId), "Success"));
+    }
+
+    @GetMapping("/courses/{courseId}/students")
+    @Operation(summary = "Get Course Students (Paginated)")
+    public ResponseEntity<ApiResponse<Page<UserResponseDTO>>> getCourseStudents(
+            @PathVariable UUID courseId, Pageable pageable, @RequestParam(required = false) String search) {
+        // Admin can view any course students, pass null for lecturerId
+        return ResponseEntity.ok(ApiResponse
+                .success(academicQueryService.getCourseStudents(courseId, null, pageable, search), "Success"));
     }
 
     private final MasterDataService masterDataService;

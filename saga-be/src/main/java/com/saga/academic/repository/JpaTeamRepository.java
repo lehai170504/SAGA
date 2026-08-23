@@ -4,12 +4,14 @@ import com.saga.academic.entity.Team;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.UUID;
 import java.util.Optional;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface JpaTeamRepository extends JpaRepository<Team, UUID>, JpaSpecificationExecutor<Team> {
+    List<Team> findByCourseId(UUID courseId);
     Page<Team> findByCourseId(UUID courseId, Pageable pageable);
     Optional<Team> findByNameAndCourseId(String name, UUID courseId);
     

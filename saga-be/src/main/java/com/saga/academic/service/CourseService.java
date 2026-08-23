@@ -64,6 +64,12 @@ public class CourseService {
         return mapToResponse(saved);
     }
 
+    public CourseResponse getCourseById(UUID courseId) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new BadRequestException("Course not found"));
+        return mapToResponse(course);
+    }
+
     public Page<CourseResponse> getAllCourses(Pageable pageable) {
         return courseRepository.findAll(pageable).map(this::mapToResponse);
     }

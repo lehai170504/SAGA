@@ -26,9 +26,11 @@ import java.util.List;
 public class AdminUserController {
 
     @GetMapping("/students")
-    @Operation(summary = "Get Students (Paginated)")
-    public ResponseEntity<ApiResponse<Page<UserResponseDTO>>> getStudents(Pageable pageable, @RequestParam(required = false) String search, @RequestParam(required = false) String status) {
-        return ResponseEntity.ok(ApiResponse.success(userQueryService.getStudents(pageable, search, status), "Success"));
+    @Operation(summary = "Get Students (Paginated)", deprecated = true)
+    public ResponseEntity<ApiResponse<Page<UserResponseDTO>>> getStudents(Pageable pageable,
+            @RequestParam(required = false) String search, @RequestParam(required = false) String status) {
+        return ResponseEntity
+                .ok(ApiResponse.success(userQueryService.getAllUsers(pageable, search, status, "STUDENT"), "Success"));
     }
 
     private final UserQueryService userQueryService;
@@ -40,10 +42,11 @@ public class AdminUserController {
     }
 
     @GetMapping("/lecturers")
-    @Operation(summary = "Get Lecturers (Paginated)", description = "Lấy danh sách giảng viên có phân trang (dùng cho table).")
-    public ResponseEntity<ApiResponse<Page<UserResponseDTO>>> getLecturers(Pageable pageable, @RequestParam(required = false) String search, @RequestParam(required = false) String status) {
+    @Operation(summary = "Get Lecturers (Paginated)", description = "Lấy danh sách giảng viên có phân trang (dùng cho table).", deprecated = true)
+    public ResponseEntity<ApiResponse<Page<UserResponseDTO>>> getLecturers(Pageable pageable,
+            @RequestParam(required = false) String search, @RequestParam(required = false) String status) {
         return ResponseEntity.ok(ApiResponse.success(
-                userQueryService.getLecturers(pageable, search, status),
+                userQueryService.getAllUsers(pageable, search, status, "LECTURER"),
                 "Lấy danh sách giảng viên thành công"));
     }
 
@@ -57,13 +60,17 @@ public class AdminUserController {
 
     @GetMapping
     @Operation(summary = "Get All Users (Paginated)", description = "Ly danh sAch tA?t cA? ngAEAE!i dA1ng.")
-    public ResponseEntity<ApiResponse<Page<UserResponseDTO>>> getAllUsers(Pageable pageable, @RequestParam(required = false) String search, @RequestParam(required = false) String status, @RequestParam(required = false) String role) {
-        return ResponseEntity.ok(ApiResponse.success(userQueryService.getAllUsers(pageable, search, status, role), "Success"));
+    public ResponseEntity<ApiResponse<Page<UserResponseDTO>>> getAllUsers(Pageable pageable,
+            @RequestParam(required = false) String search, @RequestParam(required = false) String status,
+            @RequestParam(required = false) String role) {
+        return ResponseEntity
+                .ok(ApiResponse.success(userQueryService.getAllUsers(pageable, search, status, role), "Success"));
     }
 
     @PutMapping("/{userId}/status")
     @Operation(summary = "Update User Status", description = "CA?p nhA?t trA!ng thA!i ngAEAE!i dA1ng (ACTIVE, INACTIVE, BANNED).")
-    public ResponseEntity<ApiResponse<Void>> updateUserStatus(@PathVariable UUID userId, @RequestParam UserStatus status) {
+    public ResponseEntity<ApiResponse<Void>> updateUserStatus(@PathVariable UUID userId,
+            @RequestParam UserStatus status) {
         userCommandService.updateUserStatus(userId, status);
         return ResponseEntity.ok(ApiResponse.success(null, "User status updated successfully"));
     }

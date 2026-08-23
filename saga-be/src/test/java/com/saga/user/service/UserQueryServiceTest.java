@@ -72,20 +72,6 @@ class UserQueryServiceTest {
     }
 
     @Test
-    void getLecturers_ReturnsOnlyLecturers() {
-        Pageable pageable = PageRequest.of(0, 10);
-        Page<User> userPage = new PageImpl<>(List.of(lecturer));
-
-        when(userRepository.findAll(ArgumentMatchers.<Specification<User>>any(), eq(pageable))).thenReturn(userPage);
-
-        Page<UserResponseDTO> result = userQueryService.getLecturers(pageable, null, null);
-
-        assertNotNull(result);
-        assertEquals(1, result.getTotalElements());
-        assertEquals(Role.LECTURER.name(), result.getContent().get(0).getRole());
-    }
-
-    @Test
     void getAllLecturers_ReturnsListOfLecturers() {
         when(userRepository.findByRole(Role.LECTURER)).thenReturn(List.of(lecturer));
 
@@ -95,19 +81,5 @@ class UserQueryServiceTest {
         assertEquals(1, result.size());
         assertEquals("lecturer@fpt.edu.vn", result.get(0).getEmail());
         verify(userRepository, times(1)).findByRole(Role.LECTURER);
-    }
-
-    @Test
-    void getStudents_ReturnsOnlyStudents() {
-        Pageable pageable = PageRequest.of(0, 10);
-        Page<User> userPage = new PageImpl<>(List.of(student));
-
-        when(userRepository.findAll(ArgumentMatchers.<Specification<User>>any(), eq(pageable))).thenReturn(userPage);
-
-        Page<UserResponseDTO> result = userQueryService.getStudents(pageable, null, null);
-
-        assertNotNull(result);
-        assertEquals(1, result.getTotalElements());
-        assertEquals(Role.STUDENT.name(), result.getContent().get(0).getRole());
     }
 }

@@ -42,16 +42,8 @@ public class UserQueryService {
         return userRepository.findAll(spec, pageable).map(this::toDto);
     }
 
-    public Page<UserResponseDTO> getLecturers(Pageable pageable, String search, String status) {
-        return getAllUsers(pageable, search, status, Role.LECTURER.name());
-    }
-
     public List<UserResponseDTO> getAllLecturers() {
         return userRepository.findByRole(Role.LECTURER).stream().map(this::toDto).collect(Collectors.toList());
-    }
-
-    public Page<UserResponseDTO> getStudents(Pageable pageable, String search, String status) {
-        return getAllUsers(pageable, search, status, Role.STUDENT.name());
     }
 
     private UserResponseDTO toDto(User user) {
