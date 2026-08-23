@@ -32,6 +32,7 @@ import java.util.Base64;
 import lombok.extern.slf4j.Slf4j;
 import com.saga.shared.service.CloudinaryService;
 import org.springframework.beans.factory.annotation.Value;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -147,7 +148,7 @@ public class TraceabilitySyncService {
                                         .url(downloadUrl)
                                         .build();
                             })
-                            .collect(java.util.stream.Collectors.toList());
+                            .collect(Collectors.toList());
                     task.setAttachments(attachments);
                 }
             }

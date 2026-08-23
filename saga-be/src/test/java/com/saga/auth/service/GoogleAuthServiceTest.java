@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
+import org.springframework.core.ParameterizedTypeReference;
 
 @ExtendWith(MockitoExtension.class)
 class GoogleAuthServiceTest {
@@ -39,7 +40,7 @@ class GoogleAuthServiceTest {
         ResponseEntity<Map<String, Object>> responseEntity = ResponseEntity.ok(mockPayload);
 
         when(restTemplate.exchange(anyString(), eq(HttpMethod.GET), any(HttpEntity.class),
-                ArgumentMatchers.<org.springframework.core.ParameterizedTypeReference<Map<String, Object>>>any()))
+                ArgumentMatchers.<ParameterizedTypeReference<Map<String, Object>>>any()))
                 .thenReturn(responseEntity);
 
         UserProfileDTO profile = googleAuthService.verifyToken(token);
@@ -56,7 +57,7 @@ class GoogleAuthServiceTest {
         ResponseEntity<Map<String, Object>> responseEntity = ResponseEntity.ok(mockPayload);
 
         when(restTemplate.exchange(anyString(), eq(HttpMethod.GET), any(HttpEntity.class),
-                ArgumentMatchers.<org.springframework.core.ParameterizedTypeReference<Map<String, Object>>>any()))
+                ArgumentMatchers.<ParameterizedTypeReference<Map<String, Object>>>any()))
                 .thenReturn(responseEntity);
 
         UnauthorizedException exception = assertThrows(UnauthorizedException.class,
@@ -68,7 +69,7 @@ class GoogleAuthServiceTest {
     void verifyToken_RestError_ThrowsUnauthorizedException() {
         String token = "error_token";
         when(restTemplate.exchange(anyString(), eq(HttpMethod.GET), any(HttpEntity.class),
-                ArgumentMatchers.<org.springframework.core.ParameterizedTypeReference<Map<String, Object>>>any()))
+                ArgumentMatchers.<ParameterizedTypeReference<Map<String, Object>>>any()))
                 .thenThrow(new RuntimeException("Connection timeout"));
 
         UnauthorizedException exception = assertThrows(UnauthorizedException.class,

@@ -15,6 +15,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
+import com.saga.project.service.AiProgressReportService;
 
 @RestController
 @RequestMapping("/api/v1/lecturer/teams/{teamId}/project")
@@ -87,7 +89,7 @@ public class LecturerProjectController {
         })
         public ResponseEntity<ApiResponse<String>> getAiProgressReport(
                         @PathVariable UUID teamId, Authentication auth,
-                        @org.springframework.beans.factory.annotation.Autowired com.saga.project.service.AiProgressReportService aiProgressReportService) {
+                        @Autowired AiProgressReportService aiProgressReportService) {
                 UUID userId = UUID.fromString(auth.getPrincipal().toString());
                 queryService.authorizeProjectAccess(userId, teamId, "LECTURER");
 

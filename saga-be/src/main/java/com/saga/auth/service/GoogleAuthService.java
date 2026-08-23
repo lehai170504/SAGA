@@ -9,6 +9,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import java.util.Map;
+import org.springframework.core.ParameterizedTypeReference;
 
 @Component
 public class GoogleAuthService {
@@ -30,7 +31,7 @@ public class GoogleAuthService {
                     userInfoUrl,
                     HttpMethod.GET,
                     entity,
-                    new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() {
+                    new ParameterizedTypeReference<Map<String, Object>>() {
                     });
             Map<String, Object> payload = response.getBody();
 

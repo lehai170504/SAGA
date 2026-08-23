@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
+import com.saga.shared.annotation.LogAction;
 
 @Service
 public class CourseService {
@@ -39,7 +40,7 @@ public class CourseService {
     }
 
     @Transactional
-    @com.saga.shared.annotation.LogAction(actionType = "CREATE_COURSE")
+    @LogAction(actionType = "CREATE_COURSE")
     public CourseResponse createCourse(CourseRequest request) {
         if (!semesterRepository.existsById(request.getSemesterId()))
             throw new BadRequestException("Semester not found");

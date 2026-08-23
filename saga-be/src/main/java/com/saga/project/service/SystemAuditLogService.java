@@ -10,6 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Service
 @RequiredArgsConstructor
@@ -35,8 +37,8 @@ public class SystemAuditLogService {
     }
 
     @Transactional(readOnly = true)
-    public org.springframework.data.domain.Page<SystemAuditLog> getSystemAuditLogs(
-            org.springframework.data.domain.Pageable pageable, String actionType, UUID actorId) {
+    public Page<SystemAuditLog> getSystemAuditLogs(
+            Pageable pageable, String actionType, UUID actorId) {
         return auditLogRepository.findAll((root, query, cb) -> {
             var predicates = new java.util.ArrayList<jakarta.persistence.criteria.Predicate>();
             if (actionType != null && !actionType.isBlank()) {

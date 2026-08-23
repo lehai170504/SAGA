@@ -15,6 +15,8 @@ import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
+import com.saga.project.dto.AiReviewResult;
 
 @Service
 @Slf4j
@@ -30,7 +32,7 @@ public class AiCommitAnalyzerService {
     public AiCommitAnalyzerService(JpaGitRepoRepository gitRepoRepository,
             JpaTaskRepository taskRepository,
             Map<String, AiReviewProvider> reviewProviders,
-            @org.springframework.beans.factory.annotation.Value("${app.ai.provider:grok}") String providerName,
+            @Value("${app.ai.provider:grok}") String providerName,
             NotificationService notificationService,
             WebClient.Builder webClientBuilder,
             GithubAppAuthService githubAppAuthService) {
@@ -79,7 +81,7 @@ public class AiCommitAnalyzerService {
         }
 
         // Call AI
-        com.saga.project.dto.AiReviewResult result = aiReviewProvider.analyzeCommit(taskDescription, gitDiff);
+        AiReviewResult result = aiReviewProvider.analyzeCommit(taskDescription, gitDiff);
 
         if (!result.valid()) {
             log.warn("AI detected invalid commit {}: {}", commitHash, result.reason());

@@ -40,6 +40,7 @@ import java.util.Map;
 import java.util.UUID;
 import com.saga.project.entity.IntegrationStatus;
 import com.saga.user.entity.Role;
+import java.time.format.DateTimeFormatter;
 
 @Service
 @RequiredArgsConstructor
@@ -84,7 +85,7 @@ public class DashboardService {
         List<java.time.LocalDateTime> commitDates = commitDataRepository.findCommitDatesByInstructorId(lecturerId);
 
         Map<String, Integer> heatmap = new HashMap<>();
-        java.time.format.DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
         for (java.time.LocalDateTime dt : taskDates) {
             String dateStr = dt.format(formatter);

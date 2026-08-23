@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
+import com.saga.shared.annotation.LogAction;
 
 @Service
 public class StudentEvaluationService {
@@ -19,7 +20,7 @@ public class StudentEvaluationService {
     }
 
     @Transactional
-    @com.saga.shared.annotation.LogAction(actionType = "SUBMIT_PEER_REVIEW")
+    @LogAction(actionType = "SUBMIT_PEER_REVIEW")
     public PeerReview submitPeerReview(UUID reviewerId, PeerReviewRequest request) {
         if (reviewerId.equals(request.getRevieweeId())) {
             throw new BadRequestException("Reviewer and reviewee cannot be the same person");

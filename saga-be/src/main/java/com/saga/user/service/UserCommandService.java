@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
+import com.saga.shared.annotation.LogAction;
 
 @Service
 public class UserCommandService {
@@ -18,7 +19,7 @@ public class UserCommandService {
     }
 
     @Transactional
-    @com.saga.shared.annotation.LogAction(actionType = "UPDATE_USER_STATUS")
+    @LogAction(actionType = "UPDATE_USER_STATUS")
     public void updateUserStatus(UUID userId, UserStatus status) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BadRequestException("User not found"));

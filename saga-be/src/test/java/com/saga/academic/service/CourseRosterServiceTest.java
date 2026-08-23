@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.mock;
+import org.springframework.web.multipart.MultipartFile;
 
 @ExtendWith(MockitoExtension.class)
 class CourseRosterServiceTest {
@@ -73,8 +74,8 @@ class CourseRosterServiceTest {
 
     @Test
     void importTeamGrouping_FileSizeExceedsLimit_ShouldThrowException() {
-        org.springframework.web.multipart.MultipartFile mockFile = mock(
-                org.springframework.web.multipart.MultipartFile.class);
+        MultipartFile mockFile = mock(
+                MultipartFile.class);
         when(mockFile.getSize()).thenReturn(6L * 1024 * 1024); // 6MB
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
