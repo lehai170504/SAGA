@@ -4,23 +4,62 @@ export interface Semester {
   name: string;
   startDate: string;
   endDate: string;
-  active: boolean;
+  active?: boolean;
+  isActive?: boolean;
+}
+
+export interface CreateSemesterPayload {
+  code: string;
+  name: string;
+  startDate: string;
+  endDate: string;
 }
 
 export interface Subject {
   id: string;
-  code: string;
-  name: string;
-  credits: number;
+  subjectCode: string;
+  subjectName: string;
+  code?: string;
+  name?: string;
+}
+
+export interface CreateSubjectPayload {
+  subjectCode: string;
+  subjectName: string;
+}
+
+export interface AcademicClass {
+  id: string;
+  classCode: string;
+}
+
+export interface CreateClassPayload {
+  classCode: string;
 }
 
 export interface Course {
   id: string;
-  courseCode: string;
-  subjectId: string;
+  semesterId?: string;
+  semesterName?: string;
+  subjectId?: string;
+  subjectName?: string;
+  classId?: string;
+  classCode?: string;
+  instructorId?: string;
+  instructorName?: string;
+  courseCode?: string;
+  capacity?: number;
+}
+
+export interface CreateCoursePayload {
   semesterId: string;
+  subjectId: string;
+  classId: string;
   instructorId: string;
-  capacity: number;
+}
+
+export interface AddStudentToCoursePayload {
+  email: string;
 }
 
 export interface SortItem {
@@ -56,6 +95,6 @@ export interface PageResponse<T> {
 
 export interface ApiResponse<T> {
   status: number;
-  message: string;
+  message?: string;
   data: T;
 }
