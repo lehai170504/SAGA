@@ -6,9 +6,16 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface JpaCourseRepository extends JpaRepository<Course, UUID>, JpaSpecificationExecutor<Course> {
+    java.util.List<Course> findBySubjectId(UUID subjectId);
+
     Page<Course> findByInstructorId(UUID instructorId, Pageable pageable);
+
+    @Query("SELECT c FROM Course c JOIN CourseStudent cs ON c.id = cs.courseId WHERE cs.studentId = :studentId")
+    Page<Course> findCoursesByStudentId(@Param("studentId") UUID studentId, Pageable pageable);
 
     java.util.List<Course> findByIdIn(java.util.List<UUID> ids);
 

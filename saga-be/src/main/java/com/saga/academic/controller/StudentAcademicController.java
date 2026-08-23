@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import com.saga.user.repository.JpaUserRepository;
+import com.saga.user.dto.UserResponseDTO;
 import com.saga.user.entity.User;
 import com.saga.shared.exception.UnauthorizedException;
 import org.springframework.web.bind.annotation.*;
@@ -50,6 +51,12 @@ public class StudentAcademicController {
         return ResponseEntity.ok(ApiResponse.success(courseService.getStudentCourses(studentId, pageable), "Success"));
     }
 
+    @GetMapping("/{courseId}")
+    @Operation(summary = "Get Course Details")
+    public ResponseEntity<ApiResponse<CourseResponse>> getCourseById(@PathVariable UUID courseId) {
+        return ResponseEntity.ok(ApiResponse.success(courseService.getCourseById(courseId), "Success"));
+    }
+
     @GetMapping("/{courseId}/my-team")
     @Operation(summary = "Get My Team Details in Course")
     public ResponseEntity<ApiResponse<TeamDetailDTO>> getMyTeam(
@@ -57,5 +64,15 @@ public class StudentAcademicController {
         UUID studentId = getCurrentUser().getId();
         return ResponseEntity
                 .ok(ApiResponse.success(academicQueryService.getMyTeamInCourse(courseId, studentId), "Success"));
+    }
+
+    @GetMapping("/{courseId}/students")
+    @Operation(summary = "Get Course Students (Paginated)")
+    public ResponseEntity<ApiResponse<Page<UserResponseDTO>>> getCourseStudents(
+            @PathVariable UUID courseId, Pageable pageable, @RequestParam(required = false) String search) {
+        UUID studentId = getCurrentUser().getId();
+        return ResponseEntity.ok(ApiResponse
+                .success(academicQueryService.getCourseStudentsForStudent(courseId, studentId, pageable, search),
+                        "Success"));
     }
 }

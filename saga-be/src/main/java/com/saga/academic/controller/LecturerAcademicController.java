@@ -52,6 +52,16 @@ public class LecturerAcademicController {
                 .ok(ApiResponse.success(courseService.getLecturerCourses(lecturerId, pageable), "Success"));
     }
 
+    @GetMapping("/{courseId}")
+    @Operation(summary = "Get Course Details")
+    public ResponseEntity<ApiResponse<CourseResponse>> getCourseById(@PathVariable UUID courseId) {
+        CourseResponse course = courseService.getCourseById(courseId);
+        if (course.getInstructorId() == null || !course.getInstructorId().equals(getCurrentUser().getId())) {
+            throw new UnauthorizedException("Access Denied: Bạn không phụ trách lớp này.");
+        }
+        return ResponseEntity.ok(ApiResponse.success(course, "Success"));
+    }
+
     @GetMapping("/{courseId}/students")
     @Operation(summary = "Get Course Students (Paginated)")
     public ResponseEntity<ApiResponse<Page<UserResponseDTO>>> getCourseStudents(

@@ -19,6 +19,8 @@ public interface AcademicQueryService {
 
     Page<UserResponseDTO> getCourseStudents(UUID courseId, UUID lecturerId, Pageable pageable, String search);
 
+    Page<UserResponseDTO> getCourseStudentsForStudent(UUID courseId, UUID studentId, Pageable pageable, String search);
+
     Page<TeamDTO> getCourseTeams(UUID courseId, UUID lecturerId, Pageable pageable, String search);
 
     Page<CourseDTO> getCoursesByStudent(UUID studentId, Pageable pageable, String search);

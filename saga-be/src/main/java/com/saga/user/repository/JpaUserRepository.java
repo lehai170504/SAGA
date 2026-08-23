@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import com.saga.user.entity.Role;
 import java.util.List;
 
@@ -18,4 +20,6 @@ public interface JpaUserRepository extends JpaRepository<User, UUID>, JpaSpecifi
     Page<User> findByRole(Role role, Pageable pageable);
     List<User> findByRole(Role role);
     long countByRole(Role role);
+    @Query("SELECT u FROM User u JOIN CourseStudent cs ON u.id = cs.studentId WHERE cs.courseId = :courseId")
+    Page<User> findUsersByCourseId(@Param("courseId") UUID courseId, Pageable pageable);
 }
