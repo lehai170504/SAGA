@@ -3,29 +3,362 @@
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import {
+  Sparkles,
+  Users,
+  Search,
+  FileSpreadsheet,
+  FileUp,
+  Download,
+  ChevronLeft,
+  ChevronRight,
+  School,
+  Calendar,
+  Loader2,
+  ChevronDown,
+  Crown,
+  GraduationCap,
+  X,
+} from "lucide-react";
 import {
   useLecturerCourses,
   useCourseTeams,
-  useDownloadTeamGroupingTemplate,
   useImportTeams,
+  useDownloadTeamGroupingTemplate,
+  useTeamDetails,
+  useLecturerCourseStudents,
 } from "@/features/academic/api/useLecturerAcademic";
+import { CourseTeam } from "@/features/academic/types";
 import { toast } from "sonner";
-import {
-  Download,
-  Sparkles,
-  FileSpreadsheet,
-  CheckCircle2,
-  Loader2,
-  FileUp,
-  ChevronLeft,
-  ChevronRight,
-  Calendar,
-  School,
-  Users,
-  Search,
-  X,
-} from "lucide-react";
+
+function TeamCardAccordionItem({
+  courseId,
+  team,
+}: {
+  courseId: string;
+  team: CourseTeam;
+}) {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const { data: teamDetails, isLoading } = useTeamDetails(courseId, team.id, isExpanded);
+
+  const teamDisplayName = team.name
+    ? team.name.toLowerCase().startsWith("nhóm")
+      ? team.name
+      : `Nhóm ${team.name}`
+    : "Nhóm chưa đặt tên";
+
+  return (
+    <div
+      className={`rounded-2xl transition-all duration-300 border ${isExpanded
+          ? "col-span-2 sm:col-span-3 bg-white dark:bg-slate-950 border-blue-500/50 shadow-md p-4 space-y-4"
+          : "col-span-1 bg-slate-50/80 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-700/60 hover:border-blue-500/50 p-3.5 flex flex-col justify-between shadow-2xs cursor-pointer"
+        }`}
+    >
+      {/* Header / Clickable Area */}
+      <div
+        onClick={() => setIsExpanded((prev) => !prev)}
+        className="flex items-center justify-between w-full cursor-pointer group"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 transition-transform group-hover:scale-105 ${isExpanded
+                ? "bg-blue-600 dark:bg-blue-500 text-white shadow-md shadow-blue-500/20"
+                : "bg-blue-600 dark:bg-blue-500 text-white shadow-xs"
+              }`}
+          >
+            <Users className="w-4 h-4" />
+          </div>
+          <p className="text-sm font-extrabold text-slate-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            {teamDisplayName}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="w-6 h-6 rounded-md bg-slate-200/60 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-transform shrink-0"
+        >
+          <ChevronDown
+            className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? "rotate-180 text-blue-600 dark:text-blue-400" : ""
+              }`}
+          />
+        </button>
+      </div>
+
+      {/* Expanded Content (Naturally pushes other elements down in standard block flow) */}
+      {isExpanded && (
+        <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
+          {isLoading ? (
+            <div className="space-y-2 py-2">
+              <div className="h-4 w-36 bg-slate-200 dark:bg-slate-800 animate-pulse rounded-md" />
+              <div className="h-12 bg-slate-100 dark:bg-slate-800 animate-pulse rounded-xl" />
+            </div>
+          ) : !teamDetails ? (
+            <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+              Chưa có dữ liệu thành viên trong nhóm này.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                <span>
+                  Danh sách thành viên ({teamDetails.members?.length || 0}):
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {teamDetails.members?.map((mem) => {
+                  const isLeader = teamDetails.leaderId === mem.id;
+                  return (
+                    <div
+                      key={mem.id}
+                      className={`p-3 rounded-xl border flex items-center justify-between gap-3 transition-all ${isLeader
+                          ? "bg-blue-50/70 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/60"
+                          : "bg-slate-50 dark:bg-slate-900 border-slate-200/60 dark:border-slate-800/60"
+                        }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {mem.picture ? (
+                          <img
+                            src={mem.picture}
+                            alt={mem.name}
+                            className="w-8 h-8 rounded-full object-cover shrink-0"
+                          />
+                        ) : (
+                          <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs shrink-0">
+                            {mem.name?.charAt(0)?.toUpperCase() || "S"}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                              {mem.name || "N/A"}
+                            </span>
+                            {isLeader && (
+                              <span className="px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider bg-amber-500 text-white rounded-md flex items-center gap-1 shrink-0">
+                                <Crown className="w-2.5 h-2.5" />
+                                Leader
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">
+                            {mem.email}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="shrink-0 text-right">
+                        <span
+                          className={`px-2 py-0.5 font-bold rounded-md text-[10px] border ${mem.status?.toUpperCase() === "INACTIVE"
+                              ? "bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200/60 dark:border-rose-800/40"
+                              : mem.status?.toUpperCase() === "PENDING"
+                                ? "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/40"
+                                : "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/40"
+                            }`}
+                        >
+                          {mem.status?.toUpperCase() === "INACTIVE"
+                            ? "Ngưng hoạt động"
+                            : mem.status?.toUpperCase() === "PENDING"
+                              ? "Chờ xử lý"
+                              : "Hoạt động"}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LecturerCourseStudentsSection({ courseId }: { courseId: string }) {
+  const [studentPage, setStudentPage] = useState(0);
+  const [studentSearch, setStudentSearch] = useState("");
+
+  const { data: studentData, isLoading } = useLecturerCourseStudents(
+    courseId,
+    studentPage,
+    10,
+    studentSearch
+  );
+
+  return (
+    <Card className="border border-slate-200/80 dark:border-slate-800 shadow-md rounded-3xl bg-white dark:bg-slate-900 transition-colors overflow-hidden">
+      <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4 gap-4 p-6">
+        <div>
+          <CardTitle className="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <GraduationCap className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            Danh Sách Sinh Viên Trong Khóa Học
+          </CardTitle>
+          <CardDescription className="text-xs text-slate-500 dark:text-slate-400">
+            Danh sách tất cả sinh viên đã ghi danh tham gia lớp học này.
+          </CardDescription>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="relative w-56">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Tìm kiếm sinh viên, email..."
+              value={studentSearch}
+              onChange={(e) => {
+                setStudentSearch(e.target.value);
+                setStudentPage(0);
+              }}
+              className="w-full pl-8 pr-7 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl outline-none focus:border-blue-500"
+            />
+            {studentSearch && (
+              <button
+                onClick={() => setStudentSearch("")}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+
+          <span className="px-3 py-1 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold text-xs rounded-full border border-blue-100 dark:border-blue-800/40 shrink-0">
+            {studentData?.totalElements ?? 0} Sinh viên
+          </span>
+        </div>
+      </CardHeader>
+
+      <CardContent className="p-0">
+        {isLoading ? (
+          <div className="p-6 space-y-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-12 bg-slate-100 dark:bg-slate-800 animate-pulse rounded-xl" />
+            ))}
+          </div>
+        ) : !studentData?.content || studentData.content.length === 0 ? (
+          <div className="p-12 text-center text-xs text-slate-400 dark:text-slate-500 font-medium">
+            Chưa có dữ liệu sinh viên trong danh sách khóa học này.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader className="bg-slate-50/70 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+                <TableRow className="hover:bg-transparent border-b border-slate-100 dark:border-slate-800">
+                  <TableHead className="font-bold text-slate-700 dark:text-slate-300 text-xs uppercase tracking-wider pl-6 py-3.5">
+                    Sinh Viên
+                  </TableHead>
+                  <TableHead className="font-bold text-slate-700 dark:text-slate-300 text-xs uppercase tracking-wider py-3.5">
+                    Email
+                  </TableHead>
+                  <TableHead className="font-bold text-slate-700 dark:text-slate-300 text-xs uppercase tracking-wider py-3.5">
+                    Vai Trò
+                  </TableHead>
+                  <TableHead className="font-bold text-slate-700 dark:text-slate-300 text-xs uppercase tracking-wider pr-6 py-3.5 text-right">
+                    Trạng Thái
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {studentData.content.map((stu) => (
+                  <TableRow
+                    key={stu.id}
+                    className="hover:bg-slate-50/80 dark:hover:bg-slate-800/60 transition-all border-b border-slate-100/60 dark:border-slate-800/60"
+                  >
+                    <TableCell className="pl-6 py-3.5">
+                      <div className="flex items-center gap-3">
+                        {stu.picture ? (
+                          <img
+                            src={stu.picture}
+                            alt={stu.name}
+                            className="w-8 h-8 rounded-full object-cover shrink-0"
+                          />
+                        ) : (
+                          <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xs shrink-0">
+                            {stu.name?.charAt(0)?.toUpperCase() || "S"}
+                          </div>
+                        )}
+                        <span className="font-bold text-slate-900 dark:text-slate-100 text-sm">
+                          {stu.name || "N/A"}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="py-3.5 text-xs text-slate-600 dark:text-slate-400 font-mono">
+                      {stu.email}
+                    </TableCell>
+                    <TableCell className="py-3.5 text-xs">
+                      <span className="px-2.5 py-1 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold rounded-lg text-[10px] border border-blue-200/60 dark:border-blue-800/40">
+                        {stu.role?.toUpperCase() === "STUDENT"
+                          ? "Sinh Viên"
+                          : stu.role?.toUpperCase() === "LECTURER"
+                            ? "Giảng Viên"
+                            : stu.role?.toUpperCase() === "ADMIN"
+                              ? "Quản Trị Viên"
+                              : stu.role || "Sinh Viên"}
+                      </span>
+                    </TableCell>
+                    <TableCell className="pr-6 py-3.5 text-right text-xs">
+                      <span
+                        className={`px-2.5 py-1 font-bold rounded-lg text-[10px] border ${stu.status?.toUpperCase() === "INACTIVE"
+                            ? "bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200/60 dark:border-rose-800/40"
+                            : stu.status?.toUpperCase() === "PENDING"
+                              ? "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/40"
+                              : "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/40"
+                          }`}
+                      >
+                        {stu.status?.toUpperCase() === "INACTIVE"
+                          ? "Ngưng hoạt động"
+                          : stu.status?.toUpperCase() === "PENDING"
+                            ? "Chờ xử lý"
+                            : "Hoạt động"}
+                      </span>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </CardContent>
+
+      {/* Pagination */}
+      {studentData && studentData.totalPages > 1 && (
+        <div className="p-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+            Trang{" "}
+            <span className="font-bold text-slate-900 dark:text-slate-100">
+              {(studentData.number ?? studentData.pageable?.pageNumber ?? studentPage) + 1}
+            </span>{" "}
+            / {studentData.totalPages}
+          </span>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={studentPage === 0}
+              onClick={() => setStudentPage((p) => Math.max(0, p - 1))}
+              className="rounded-xl border-slate-200 dark:border-slate-700 text-xs font-semibold gap-1 cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              Trước
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={studentPage >= studentData.totalPages - 1}
+              onClick={() => setStudentPage((p) => p + 1)}
+              className="rounded-xl border-slate-200 dark:border-slate-700 text-xs font-semibold gap-1 cursor-pointer"
+            >
+              Sau
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Button>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
 
 export default function LecturerRosterDetailPage() {
   const params = useParams();
@@ -127,23 +460,33 @@ export default function LecturerRosterDetailPage() {
             </span>
           </div>
         </div>
+      </div>
 
-        <div className="relative z-10">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleDownloadTemplate}
-            disabled={isDownloading}
-            className="rounded-2xl border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-xs font-bold shrink-0 gap-2 cursor-pointer bg-white/80 dark:bg-slate-900/80 shadow-xs"
-          >
-            {isDownloading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Download className="w-4 h-4" />
-            )}
-            <span>Tải Mẫu Chia Nhóm (.xlsx)</span>
-          </Button>
+      {/* Action Toolbar Below Header */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 md:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs transition-colors">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xs border border-emerald-100 dark:border-emerald-800/40 shrink-0">
+            <FileSpreadsheet className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white">Mẫu File Chia Nhóm</h4>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Tải file Excel mẫu (.xlsx) chuẩn định dạng để thực hiện chia nhóm sinh viên.</p>
+          </div>
         </div>
+
+        <Button
+          type="button"
+          onClick={handleDownloadTemplate}
+          disabled={isDownloading}
+          className="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0 gap-2 cursor-pointer shadow-md shadow-emerald-600/20 transition-all duration-200 disabled:opacity-50"
+        >
+          {isDownloading ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Download className="w-4 h-4" />
+          )}
+          <span>Tải Mẫu Chia Nhóm (.xlsx)</span>
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -184,12 +527,10 @@ export default function LecturerRosterDetailPage() {
                   />
                 </label>
               ) : (
-                <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-between gap-2 min-w-0">
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                      <CheckCircle2 className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
+                <div className="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <FileSpreadsheet className="w-6 h-6 text-blue-600 dark:text-blue-400 shrink-0" />
+                    <div className="min-w-0">
                       <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
                         {selectedFile.name}
                       </p>
@@ -295,23 +636,11 @@ export default function LecturerRosterDetailPage() {
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {teamData.content.map((team) => (
-                    <div
+                    <TeamCardAccordionItem
                       key={team.id}
-                      className="px-3.5 py-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60 hover:border-blue-500/50 transition-all flex items-center gap-3 shadow-2xs"
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-blue-600 dark:bg-blue-500 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
-                        <Users className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
-                          {team.name
-                            ? team.name.toLowerCase().startsWith("nhóm")
-                              ? team.name
-                              : `Nhóm ${team.name}`
-                            : "Nhóm chưa đặt tên"}
-                        </p>
-                      </div>
-                    </div>
+                      courseId={courseId}
+                      team={team}
+                    />
                   ))}
                 </div>
               )}
@@ -351,6 +680,9 @@ export default function LecturerRosterDetailPage() {
           )}
         </Card>
       </div>
+
+      {/* New Section Connected to GET /api/v1/lecturer/courses/{courseId}/students */}
+      <LecturerCourseStudentsSection courseId={courseId} />
     </div>
   );
 }

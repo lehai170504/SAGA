@@ -84,30 +84,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     {
       title: "Quản Lý Người Dùng",
       icon: Users,
-      isDropdown: true,
-      isOpen: isUsersDropdownOpen,
-      isActive: isUsersRouteActive,
-      toggle: () => {
-        if (isCollapsed) setIsCollapsed(false);
-        setIsUsersDropdownOpen((prev) => !prev);
-      },
-      subItems: [
-        {
-          title: "Người Dùng",
-          href: "/admin/users",
-          icon: User,
-        },
-        {
-          title: "Sinh Viên",
-          href: "/admin/users/students",
-          icon: GraduationCap,
-        },
-        {
-          title: "Giảng Viên",
-          href: "/admin/users/lecturers",
-          icon: UserCheck,
-        },
-      ],
+      href: "/admin/users",
+      isDropdown: false,
     },
   ];
 

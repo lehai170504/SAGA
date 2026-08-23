@@ -4,6 +4,7 @@ import {
   Subject,
   AcademicClass,
   Course,
+  CourseStudent,
   PageResponse,
   ApiResponse,
   CreateSemesterPayload,
@@ -107,6 +108,20 @@ export const academicApi = {
 
   createCourse: async (payload: CreateCoursePayload) => {
     const { data } = await axiosClient.post<ApiResponse<Course>>("/admin/academic/courses", payload);
+    return data.data;
+  },
+
+  getCourseStudents: async (courseId: string, page = 0, size = 5, search?: string) => {
+    const queryParams = new URLSearchParams();
+    queryParams.append("page", page.toString());
+    queryParams.append("size", size.toString());
+    if (search && search.trim()) {
+      queryParams.append("search", search.trim());
+    }
+
+    const { data } = await axiosClient.get<ApiResponse<PageResponse<CourseStudent>>>(
+      `/admin/academic/courses/${courseId}/students?${queryParams.toString()}`
+    );
     return data.data;
   },
 

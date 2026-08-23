@@ -1,5 +1,5 @@
 import { axiosClient } from "@/lib/axios";
-import { Course, CourseTeam, PageResponse, ApiResponse } from "../types";
+import { Course, CourseTeam, TeamDetails, CourseStudent, PageResponse, ApiResponse } from "../types";
 
 export const lecturerAcademicApi = {
   getLecturerCourses: async (page = 0, size = 10, search?: string, semesterId?: string) => {
@@ -29,6 +29,27 @@ export const lecturerAcademicApi = {
 
     const { data } = await axiosClient.get<ApiResponse<PageResponse<CourseTeam>>>(
       `/lecturer/courses/${courseId}/teams?${queryParams.toString()}`
+    );
+    return data.data;
+  },
+
+  getTeamDetails: async (courseId: string, teamId: string) => {
+    const { data } = await axiosClient.get<ApiResponse<TeamDetails>>(
+      `/lecturer/courses/${courseId}/teams/${teamId}`
+    );
+    return data.data;
+  },
+
+  getLecturerCourseStudents: async (courseId: string, page = 0, size = 10, search?: string) => {
+    const queryParams = new URLSearchParams();
+    queryParams.append("page", page.toString());
+    queryParams.append("size", size.toString());
+    if (search && search.trim()) {
+      queryParams.append("search", search.trim());
+    }
+
+    const { data } = await axiosClient.get<ApiResponse<PageResponse<CourseStudent>>>(
+      `/lecturer/courses/${courseId}/students?${queryParams.toString()}`
     );
     return data.data;
   },

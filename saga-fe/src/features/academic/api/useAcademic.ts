@@ -108,6 +108,20 @@ export const useCourses = (page: number, size: number, search?: string) => {
   });
 };
 
+export const useCourseStudents = (
+  courseId: string,
+  page = 0,
+  size = 5,
+  search?: string,
+  enabled = true
+) => {
+  return useQuery({
+    queryKey: ["course-students", courseId, page, size, search],
+    queryFn: () => academicApi.getCourseStudents(courseId, page, size, search),
+    enabled: !!courseId && enabled,
+  });
+};
+
 export const useCreateCourse = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -129,8 +143,9 @@ export const useAddStudentToCourse = () => {
   return useMutation({
     mutationFn: ({ courseId, payload }: { courseId: string; payload: AddStudentToCoursePayload }) =>
       academicApi.addStudentToCourse(courseId, payload),
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["courses"] });
+      queryClient.invalidateQueries({ queryKey: ["course-students", variables.courseId] });
     },
   });
 };
@@ -140,8 +155,9 @@ export const useImportRoster = () => {
   return useMutation({
     mutationFn: ({ courseId, file }: { courseId: string; file: File }) =>
       academicApi.importRoster(courseId, file),
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["courses"] });
+      queryClient.invalidateQueries({ queryKey: ["course-students", variables.courseId] });
     },
   });
 };

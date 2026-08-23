@@ -1,12 +1,5 @@
-import { UserManagementTable } from "@/features/users/components/UserManagementTable";
+import { redirect } from "next/navigation";
 
 export default function AdminStudentsPage() {
-  return (
-    <UserManagementTable
-      title="Quản Lý Sinh Viên"
-      description="Danh sách tài khoản sinh viên đăng ký và tham gia các khóa học."
-      fixedRole="STUDENT"
-      apiType="STUDENTS"
-    />
-  );
+  redirect("/admin/users");
 }

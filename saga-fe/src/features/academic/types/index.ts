@@ -68,6 +68,31 @@ export interface CourseTeam {
   name: string;
 }
 
+export interface TeamMember {
+  id: string;
+  email: string;
+  name: string;
+  picture?: string;
+  role?: string;
+  status?: string;
+}
+
+export interface TeamDetails {
+  id: string;
+  name: string;
+  leaderId?: string;
+  members: TeamMember[];
+}
+
+export interface CourseStudent {
+  id: string;
+  email: string;
+  name: string;
+  picture?: string;
+  role?: string;
+  status?: string;
+}
+
 export interface SortItem {
   direction?: string;
   nullHandling?: string;

@@ -17,6 +17,22 @@ export const useCourseTeams = (courseId: string, page = 0, size = 10, search?: s
   });
 };
 
+export const useTeamDetails = (courseId: string, teamId: string, enabled = true) => {
+  return useQuery({
+    queryKey: ["team-details", courseId, teamId],
+    queryFn: () => lecturerAcademicApi.getTeamDetails(courseId, teamId),
+    enabled: !!courseId && !!teamId && enabled,
+  });
+};
+
+export const useLecturerCourseStudents = (courseId: string, page = 0, size = 10, search?: string) => {
+  return useQuery({
+    queryKey: ["lecturer-course-students", courseId, page, size, search],
+    queryFn: () => lecturerAcademicApi.getLecturerCourseStudents(courseId, page, size, search),
+    enabled: !!courseId,
+  });
+};
+
 export const useDownloadTeamGroupingTemplate = () => {
   return useMutation({
     mutationFn: (courseId: string) => lecturerAcademicApi.downloadTeamGroupingTemplate(courseId),
@@ -31,6 +47,7 @@ export const useImportTeams = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["course-teams", variables.courseId] });
       queryClient.invalidateQueries({ queryKey: ["lecturer-courses"] });
+      queryClient.invalidateQueries({ queryKey: ["lecturer-course-students", variables.courseId] });
     },
   });
 };
@@ -62,6 +79,7 @@ export const useImportRoster = () => {
       queryClient.invalidateQueries({ queryKey: ["roster", variables.courseId] });
       queryClient.invalidateQueries({ queryKey: ["course-teams", variables.courseId] });
       queryClient.invalidateQueries({ queryKey: ["lecturer-courses"] });
+      queryClient.invalidateQueries({ queryKey: ["lecturer-course-students", variables.courseId] });
     },
   });
 };
