@@ -1,5 +1,5 @@
 import { axiosClient } from "@/lib/axios";
-import { Course, CourseTeam, TeamDetails, CourseStudent, PageResponse, ApiResponse } from "../types";
+import { Course, CourseTeam, TeamDetails, TeamTask, TeamCommit, TeamMetrics, AiProgressReport, CourseStudent, PageResponse, ApiResponse } from "../types";
 
 export const lecturerAcademicApi = {
   getLecturerCourses: async (page = 0, size = 10, search?: string, semesterId?: string) => {
@@ -38,6 +38,52 @@ export const lecturerAcademicApi = {
       `/lecturer/courses/${courseId}/teams/${teamId}`
     );
     return data.data;
+  },
+
+  getTeamTasks: async (teamId: string, page = 0, size = 10) => {
+    const queryParams = new URLSearchParams();
+    queryParams.append("page", page.toString());
+    queryParams.append("size", size.toString());
+
+    const { data } = await axiosClient.get<ApiResponse<PageResponse<TeamTask>>>(
+      `/lecturer/teams/${teamId}/project/tasks?${queryParams.toString()}`
+    );
+    return data.data;
+  },
+
+  getTeamCommits: async (teamId: string, page = 0, size = 10) => {
+    const queryParams = new URLSearchParams();
+    queryParams.append("page", page.toString());
+    queryParams.append("size", size.toString());
+
+    const { data } = await axiosClient.get<ApiResponse<PageResponse<TeamCommit>>>(
+      `/lecturer/teams/${teamId}/project/commits?${queryParams.toString()}`
+    );
+    return data.data;
+  },
+
+  getTeamMetrics: async (teamId: string) => {
+    const { data } = await axiosClient.get<ApiResponse<TeamMetrics>>(
+      `/lecturer/teams/${teamId}/project/metrics`
+    );
+    return data.data;
+  },
+
+  getTeamAiProgressReport: async (teamId: string, promptText?: string) => {
+    const queryParams = new URLSearchParams();
+    if (promptText && promptText.trim()) {
+      queryParams.append("aiProgressReportService", promptText.trim());
+    }
+
+    const url = queryParams.toString()
+      ? `/lecturer/teams/${teamId}/project/ai-progress?${queryParams.toString()}`
+      : `/lecturer/teams/${teamId}/project/ai-progress`;
+
+    const { data } = await axiosClient.get<ApiResponse<string | AiProgressReport>>(url);
+    if (typeof data.data === "string") {
+      return data.data;
+    }
+    return data.data?.report || data.data?.content || data.data?.summary || JSON.stringify(data.data);
   },
 
   getLecturerCourseStudents: async (courseId: string, page = 0, size = 10, search?: string) => {

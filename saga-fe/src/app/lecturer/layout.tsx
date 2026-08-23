@@ -122,6 +122,7 @@ export default function LecturerLayout({ children }: { children: React.ReactNode
               title="Xem thông tin cá nhân"
             >
               {user?.picture ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={user.picture}
                   alt={user.name || "Lecturer"}

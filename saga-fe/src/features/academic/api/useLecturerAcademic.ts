@@ -25,6 +25,30 @@ export const useTeamDetails = (courseId: string, teamId: string, enabled = true)
   });
 };
 
+export const useTeamTasks = (teamId: string, page = 0, size = 6, enabled = true) => {
+  return useQuery({
+    queryKey: ["team-tasks", teamId, page, size],
+    queryFn: () => lecturerAcademicApi.getTeamTasks(teamId, page, size),
+    enabled: !!teamId && enabled,
+  });
+};
+
+export const useTeamCommits = (teamId: string, page = 0, size = 6, enabled = true) => {
+  return useQuery({
+    queryKey: ["team-commits", teamId, page, size],
+    queryFn: () => lecturerAcademicApi.getTeamCommits(teamId, page, size),
+    enabled: !!teamId && enabled,
+  });
+};
+
+export const useTeamMetrics = (teamId: string, enabled = true) => {
+  return useQuery({
+    queryKey: ["team-metrics", teamId],
+    queryFn: () => lecturerAcademicApi.getTeamMetrics(teamId),
+    enabled: !!teamId && enabled,
+  });
+};
+
 export const useLecturerCourseStudents = (courseId: string, page = 0, size = 10, search?: string) => {
   return useQuery({
     queryKey: ["lecturer-course-students", courseId, page, size, search],
@@ -81,5 +105,21 @@ export const useImportRoster = () => {
       queryClient.invalidateQueries({ queryKey: ["lecturer-courses"] });
       queryClient.invalidateQueries({ queryKey: ["lecturer-course-students", variables.courseId] });
     },
+  });
+};
+
+export const useTeamAiProgress = (teamId: string, enabled = true) => {
+  return useQuery({
+    queryKey: ["lecturer", "team-ai-progress", teamId],
+    queryFn: () => lecturerAcademicApi.getTeamAiProgressReport(teamId),
+    enabled: !!teamId && enabled,
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
+export const useSendTeamAiPrompt = () => {
+  return useMutation({
+    mutationFn: async ({ teamId, promptText }: { teamId: string; promptText?: string }) =>
+      lecturerAcademicApi.getTeamAiProgressReport(teamId, promptText),
   });
 };

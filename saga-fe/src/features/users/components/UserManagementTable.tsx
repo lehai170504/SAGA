@@ -11,14 +11,11 @@ import {
   Users,
   GraduationCap,
   Briefcase,
-  RefreshCw,
   ChevronLeft,
   ChevronRight,
   Sparkles,
   Filter,
-  CheckCircle2,
   XCircle,
-  MoreVertical,
   X,
 } from "lucide-react";
 
@@ -36,7 +33,7 @@ export function UserManagementTable({ title, description, fixedRole }: UserManag
   const [status, setStatus] = useState("");
   const [role, setRole] = useState<string>(fixedRole || "");
 
-  const { data: pageData, isLoading, isError, isFetching, refetch } = useAdminUsers({
+  const { data: pageData, isLoading, isError, refetch } = useAdminUsers({
     page,
     size,
     search,
@@ -70,36 +67,6 @@ export function UserManagementTable({ title, description, fixedRole }: UserManag
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-full">
             {userRole || "Thành viên"}
-          </span>
-        );
-    }
-  };
-
-  const getStatusBadge = (userStatus?: string) => {
-    switch (userStatus?.toUpperCase()) {
-      case "ACTIVE":
-        return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 rounded-full border border-emerald-200/60 dark:border-emerald-800/40">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            Đang hoạt động
-          </span>
-        );
-      case "INACTIVE":
-      case "BLOCKED":
-        return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-full border border-rose-200/60 dark:border-rose-800/40">
-            <span className="h-2 w-2 rounded-full bg-rose-500"></span>
-            Tạm khóa
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-full">
-            <span className="h-2 w-2 rounded-full bg-slate-400"></span>
-            {userStatus || "Hoạt động"}
           </span>
         );
     }
@@ -310,6 +277,7 @@ export function UserManagementTable({ title, description, fixedRole }: UserManag
                       <div className="flex items-center gap-3.5">
                         <div className="relative shrink-0">
                           {user.picture ? (
+                            // eslint-disable-next-line @next/next/no-img-element
                             <img
                               src={user.picture}
                               alt={user.name || "User Avatar"}

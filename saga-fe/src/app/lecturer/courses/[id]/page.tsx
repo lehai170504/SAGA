@@ -11,7 +11,6 @@ import {
   Users,
   Sparkles,
   FileSpreadsheet,
-  BookOpen,
   ChevronLeft,
 } from "lucide-react";
 
@@ -32,8 +31,10 @@ export default function LecturerCoursePage() {
         { courseId, file },
         {
           onSuccess: () => toast.success("Đã nhập Roster thành công!"),
-          onError: (err: any) =>
-            toast.error(err.response?.data?.message || "Lỗi khi tải danh sách danh sách Roster"),
+          onError: (err: unknown) => {
+            const apiErr = err as { response?: { data?: { message?: string } } };
+            toast.error(apiErr?.response?.data?.message || "Lỗi khi tải danh sách danh sách Roster");
+          },
         }
       );
     }

@@ -50,10 +50,6 @@ export default function LoginPage() {
             </div>
 
             <LocalLoginForm />
-
-            <div className="pt-2 text-center text-xs text-slate-400 dark:text-slate-500 font-medium">
-              Chỉ hỗ trợ tài khoản email <span className="font-semibold text-slate-600 dark:text-slate-300">@fpt.edu.vn</span> hoặc <span className="font-semibold text-slate-600 dark:text-slate-300">@fe.edu.vn</span>
-            </div>
           </div>
         </div>
       </div>

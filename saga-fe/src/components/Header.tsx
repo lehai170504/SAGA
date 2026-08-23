@@ -11,15 +11,19 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { User, Settings, LogOut, ChevronDown, LayoutDashboard, Loader2 } from 'lucide-react';
+import { User, Settings, LogOut, ChevronDown, LayoutDashboard, Loader2, Sparkles } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { useRouter } from 'next/navigation';
 
 export function Header() {
   const { user, isUserLoading, logout } = useAuth();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [profileTab, setProfileTab] = useState<'info' | 'settings'>('info');
   const [mounted, setMounted] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMounted(true), []);
+
+  const router = useRouter();
 
   const openProfileModal = (tab: 'info' | 'settings') => {
     setProfileTab(tab);
@@ -28,23 +32,18 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-gray-200/50 dark:border-slate-800 bg-white/70 dark:bg-slate-900/80 backdrop-blur-xl transition-colors">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:shadow-blue-500/40 transition-all duration-300">
-              <span className="text-white font-bold text-lg leading-none">S</span>
-            </div>
-            <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-700 to-indigo-700 tracking-tight">
-              SAGA
-            </span>
-          </Link>
-        </div>
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Brand Logo */}
+        <Link href="/" className="flex items-center gap-2 group">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform duration-200">
+            <Sparkles className="h-5 w-5" />
+          </div>
+          <span className="text-xl font-bold bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 dark:from-white dark:via-blue-100 dark:to-indigo-200 bg-clip-text text-transparent">
+            SAGA
+          </span>
+        </Link>
 
-        <nav className="hidden md:flex items-center gap-8">
-          <Link href="#features" className="text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 transition-colors">Tính Năng</Link>
-          <Link href="#analytics" className="text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 transition-colors">Đồ Thị</Link>
-        </nav>
-
+        {/* Action Controls & Auth Button */}
         <div className="flex items-center gap-3">
           <ThemeToggle />
           {(!mounted || isUserLoading) ? (
@@ -56,6 +55,7 @@ export function Header() {
             <DropdownMenu>
               <DropdownMenuTrigger className="flex items-center gap-2.5 p-1.5 pl-2 pr-3 rounded-full hover:bg-slate-100/80 dark:hover:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 transition-all outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer">
                 {user.picture ? (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={user.picture} alt={user.name || 'User'} className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700 shadow-sm" />
                 ) : (
                   <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-bold text-sm shadow-sm flex items-center justify-center">
@@ -78,6 +78,7 @@ export function Header() {
               <DropdownMenuContent align="end" className="w-64">
                 <div className="px-3 py-2.5 flex items-center gap-3">
                   {user.picture ? (
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img src={user.picture} alt={user.name || 'User'} className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700" />
                   ) : (
                     <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-bold text-base flex items-center justify-center">
@@ -110,7 +111,7 @@ export function Header() {
                 )}
 
                 {user.role === 'ADMIN' && (
-                  <DropdownMenuItem onClick={() => window.location.href = '/admin/academic'}>
+                  <DropdownMenuItem onClick={() => router.push('/admin/academic')}>
                     <LayoutDashboard className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                     <span>Trang Quản Trị</span>
                   </DropdownMenuItem>

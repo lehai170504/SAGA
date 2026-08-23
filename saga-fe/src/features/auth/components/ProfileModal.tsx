@@ -34,6 +34,7 @@ export function ProfileModal({ isOpen, onOpenChange, defaultTab = "info" }: Prof
 
   useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setActiveTab(defaultTab);
     }
   }, [isOpen, defaultTab]);
@@ -133,6 +134,7 @@ export function ProfileModal({ isOpen, onOpenChange, defaultTab = "info" }: Prof
                 <div className="absolute top-0 right-0 w-36 h-36 bg-indigo-500/20 rounded-full blur-xl pointer-events-none" />
 
                 {user.picture ? (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={user.picture}
                     alt="Avatar"
@@ -217,6 +219,7 @@ export function ProfileModal({ isOpen, onOpenChange, defaultTab = "info" }: Prof
                     </span>
                   )}
                   <div className="flex items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src="https://cdn.worldvectorlogo.com/logos/jira-3.svg" alt="Jira" className="w-10 h-10 shrink-0" />
                     <div>
                       <p className="font-extrabold text-slate-900 dark:text-white text-base">Jira Software</p>
