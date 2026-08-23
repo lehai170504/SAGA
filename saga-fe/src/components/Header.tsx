@@ -11,7 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { User, Settings, LogOut, ChevronDown, LayoutDashboard } from 'lucide-react';
+import { User, Settings, LogOut, ChevronDown, LayoutDashboard, Loader2 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 export function Header() {
@@ -48,7 +48,10 @@ export function Header() {
         <div className="flex items-center gap-3">
           <ThemeToggle />
           {(!mounted || isUserLoading) ? (
-            <div className="w-9 h-9 rounded-full bg-slate-200 animate-pulse"></div>
+            <div className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 border border-slate-200/60 dark:border-slate-700/60 animate-pulse shadow-xs select-none">
+              <Loader2 className="w-4 h-4 animate-spin text-indigo-600 dark:text-indigo-400" />
+              <span>Đang tải...</span>
+            </div>
           ) : user ? (
             <DropdownMenu>
               <DropdownMenuTrigger className="flex items-center gap-2.5 p-1.5 pl-2 pr-3 rounded-full hover:bg-slate-100/80 dark:hover:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 transition-all outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer">

@@ -13,6 +13,7 @@ export interface CreateSemesterPayload {
   name: string;
   startDate: string;
   endDate: string;
+  active?: boolean;
 }
 
 export interface Subject {
