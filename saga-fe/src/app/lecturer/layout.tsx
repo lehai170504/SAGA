@@ -25,14 +25,14 @@ export default function LecturerLayout({ children }: { children: React.ReactNode
 
   const menuItems = [
     {
-      title: "Quản Lý Khóa Học & Roster",
+      title: "Khóa Học",
       href: "/lecturer/courses",
       icon: BookOpen,
     },
   ];
 
   return (
-    <div className="flex h-screen bg-slate-100 overflow-hidden">
+    <div className="flex h-screen bg-slate-100 dark:bg-slate-950 overflow-hidden transition-colors">
       {/* Mobile Backdrop */}
       {sidebarOpen && (
         <div
@@ -58,7 +58,7 @@ export default function LecturerLayout({ children }: { children: React.ReactNode
 
         {/* Brand Header */}
         <div className={`h-16 flex items-center border-b border-slate-800 transition-all ${isCollapsed ? "justify-center px-2" : "justify-between px-5"}`}>
-          <Link href="/lecturer/courses/default" className="flex items-center gap-3 group min-w-0">
+          <Link href="/lecturer/courses" className="flex items-center gap-3 group min-w-0">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform shrink-0">
               <GraduationCap className="w-5 h-5 text-white" />
             </div>
@@ -73,7 +73,7 @@ export default function LecturerLayout({ children }: { children: React.ReactNode
           {/* Close Button for Mobile */}
           <button
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden text-slate-400 hover:text-white"
+            className="lg:hidden text-slate-400 hover:text-white cursor-pointer"
           >
             <X className="w-6 h-6" />
           </button>
@@ -88,12 +88,12 @@ export default function LecturerLayout({ children }: { children: React.ReactNode
           )}
 
           {menuItems.map((item) => {
-            const isActive = pathname.startsWith(item.href);
+            const isActive = pathname.startsWith(item.href) || pathname.startsWith("/lecturer/roster");
             const Icon = item.icon;
             return (
               <Link
                 key={item.href}
-                href={item.href + "/default"}
+                href={item.href}
                 title={isCollapsed ? item.title : undefined}
                 className={`flex items-center rounded-xl text-sm font-medium transition-all ${
                   isCollapsed ? "justify-center p-3" : "justify-between px-3.5 py-2.5"
@@ -103,7 +103,7 @@ export default function LecturerLayout({ children }: { children: React.ReactNode
                     : "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
                 }`}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <Icon className={`w-5 h-5 shrink-0 ${isActive ? "text-white" : "text-slate-400"}`} />
                   {!isCollapsed && <span className="truncate">{item.title}</span>}
                 </div>
@@ -114,42 +114,44 @@ export default function LecturerLayout({ children }: { children: React.ReactNode
         </div>
 
         {/* User Footer Profile */}
-        <div className={`border-t border-slate-800 bg-slate-950/40 transition-all ${isCollapsed ? "p-2.5 flex flex-col items-center gap-3" : "p-4"}`}>
-          <div className={`flex items-center transition-all ${isCollapsed ? "flex-col gap-2.5" : "justify-between w-full"}`}>
+        <div className="p-3 border-t border-slate-800">
+          <div className={`flex items-center gap-3 rounded-xl ${isCollapsed ? "justify-center p-2" : "p-2 bg-slate-800/50"}`}>
             <button
               onClick={() => setIsProfileOpen(true)}
-              title={user?.name || "Lecturer Profile"}
-              className="flex items-center gap-3 text-left min-w-0 hover:opacity-80 transition-opacity"
+              className="flex items-center gap-3 min-w-0 text-left cursor-pointer hover:opacity-80 transition-opacity"
+              title="Xem thông tin cá nhân"
             >
               {user?.picture ? (
                 <img
                   src={user.picture}
                   alt={user.name || "Lecturer"}
-                  className="w-9 h-9 rounded-full object-cover border border-slate-700 shadow-sm shrink-0"
+                  className="w-9 h-9 rounded-full object-cover shrink-0 border border-slate-700 shadow-sm"
                 />
               ) : (
-                <div className="w-9 h-9 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold text-sm shrink-0">
+                <div className="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
                   {user?.name?.charAt(0) || user?.email?.charAt(0) || "L"}
                 </div>
               )}
               {!isCollapsed && (
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-slate-200 truncate">{user?.name || "Giảng viên"}</p>
-                  <span className="inline-block text-[10px] font-bold text-blue-400 uppercase tracking-wider">Giảng viên</span>
+                  <p className="text-xs font-bold text-white truncate">{user?.name || "Giảng viên"}</p>
+                  <p className="text-[10px] text-blue-400 font-semibold truncate">{user?.email || "lecturer@fpt.edu.vn"}</p>
                 </div>
               )}
             </button>
 
-            <div className="flex items-center gap-1 shrink-0">
-              <ThemeToggle />
-              <button
-                onClick={() => logout()}
-                title="Đăng xuất"
-                className="p-2 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-lg transition-colors shrink-0"
-              >
-                <LogOut className="w-5 h-5" />
-              </button>
-            </div>
+            {!isCollapsed && (
+              <div className="flex items-center gap-1 shrink-0 ml-auto">
+                <ThemeToggle />
+                <button
+                  onClick={() => logout()}
+                  title="Đăng xuất"
+                  className="p-2 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-lg transition-colors shrink-0 cursor-pointer"
+                >
+                  <LogOut className="w-5 h-5" />
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </aside>
@@ -157,14 +159,14 @@ export default function LecturerLayout({ children }: { children: React.ReactNode
       {/* Main Content Wrapper */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top Header Bar for Mobile */}
-        <header className="lg:hidden h-16 bg-white border-b border-slate-200 px-4 flex items-center justify-between">
+        <header className="lg:hidden h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 flex items-center justify-between transition-colors">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="p-2 text-slate-600 hover:bg-slate-100 rounded-lg"
+            className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer"
           >
             <Menu className="w-6 h-6" />
           </button>
-          <span className="font-bold text-slate-800">SAGA Lecturer</span>
+          <span className="font-bold text-slate-800 dark:text-white text-sm">SAGA Lecturer Portal</span>
           <div className="w-6" />
         </header>
 

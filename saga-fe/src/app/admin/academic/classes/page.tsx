@@ -47,16 +47,6 @@ export default function ClassesAdminPage() {
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Quản Lý Lớp Học</h1>
           <p className="text-slate-600 dark:text-slate-300 text-sm max-w-xl">Cấu hình danh sách các lớp học chính thức và mã lớp học trong toàn bộ hệ thống đào tạo.</p>
         </div>
-
-        <div className="relative z-10 flex items-center gap-3">
-          <Button
-            onClick={() => setIsCreateModalOpen(true)}
-            className="group relative inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-indigo-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 border border-white/20 cursor-pointer"
-          >
-            <Plus className="w-4 h-4 transition-transform duration-300 group-hover:rotate-90" />
-            <span>Thêm Lớp Học Mới</span>
-          </Button>
-        </div>
       </div>
 
       {/* Main Container */}
@@ -85,8 +75,18 @@ export default function ClassesAdminPage() {
             )}
           </div>
 
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Tổng cộng: <span className="font-bold text-slate-900 dark:text-slate-100">{classData?.totalElements ?? 0}</span> lớp học
+          <div className="flex items-center gap-4">
+            <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              Tổng cộng: <span className="font-bold text-slate-900 dark:text-slate-100">{classData?.totalElements ?? 0}</span> lớp học
+            </div>
+
+            <Button
+              onClick={() => setIsCreateModalOpen(true)}
+              className="group relative inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-indigo-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 border border-white/20 cursor-pointer shrink-0"
+            >
+              <Plus className="w-4 h-4 transition-transform duration-300 group-hover:rotate-90" />
+              <span>Thêm Lớp Học Mới</span>
+            </Button>
           </div>
         </div>
 

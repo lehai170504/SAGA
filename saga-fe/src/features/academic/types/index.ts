@@ -63,6 +63,11 @@ export interface AddStudentToCoursePayload {
   email: string;
 }
 
+export interface CourseTeam {
+  id: string;
+  name: string;
+}
+
 export interface SortItem {
   direction?: string;
   nullHandling?: string;

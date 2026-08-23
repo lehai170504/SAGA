@@ -17,7 +17,7 @@ export const DevLoginBypass = () => {
         toast.success(`Logged in as ${role}`);
         
         // Force reload to apply auth state globally if using contexts
-        window.location.href = role === 'ADMIN' ? '/admin/academic' : '/lecturer/courses/default';
+        window.location.href = role === 'ADMIN' ? '/admin/academic' : '/lecturer/courses';
       }
     } catch (err) {
       toast.error('Dev login failed');

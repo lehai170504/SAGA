@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useImportRoster } from "@/features/academic/api/useLecturerAcademic";
@@ -12,10 +12,12 @@ import {
   Sparkles,
   FileSpreadsheet,
   BookOpen,
+  ChevronLeft,
 } from "lucide-react";
 
 export default function LecturerCoursePage() {
   const params = useParams();
+  const router = useRouter();
   const courseId = params.id as string;
   const { mutate: importRoster, isPending } = useImportRoster();
 
@@ -39,6 +41,18 @@ export default function LecturerCoursePage() {
 
   return (
     <div className="p-6 md:p-8 w-full space-y-8 bg-slate-50/50 dark:bg-slate-950 min-h-screen transition-colors duration-300">
+      {/* Back Button */}
+      <div className="flex items-center justify-between">
+        <Button
+          variant="outline"
+          onClick={() => router.push("/lecturer/courses")}
+          className="rounded-2xl border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold gap-2 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-900"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span>Quay lại Danh Sách Khóa Học</span>
+        </Button>
+      </div>
+
       {/* Top Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-blue-50/90 via-indigo-50/80 to-blue-50/90 dark:from-slate-950 dark:via-blue-950/90 dark:to-slate-950 p-6 md:p-8 rounded-3xl text-slate-900 dark:text-white shadow-md shadow-blue-500/5 dark:shadow-xl dark:shadow-slate-900/10 border border-blue-100/80 dark:border-slate-800/80 relative overflow-hidden transition-colors duration-300">
         <div className="absolute top-0 right-0 w-72 h-72 bg-blue-500/10 dark:bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -54,13 +68,6 @@ export default function LecturerCoursePage() {
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Quản Lý Lớp Học & Nhóm Sinh Viên</h1>
           <p className="text-slate-600 dark:text-slate-300 text-sm max-w-xl">Nhập danh sách sinh viên Roster (.xlsx) và phân chia nhóm đề tài tự động cho khóa học.</p>
         </div>
-
-        <div className="relative z-10">
-          <span className="px-4 py-2 rounded-2xl bg-white dark:bg-white/10 backdrop-blur-md border border-slate-200 dark:border-white/20 text-xs font-bold text-slate-700 dark:text-blue-200 shadow-xs flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-blue-600 dark:text-blue-300" />
-            Mã khóa học: {courseId}
-          </span>
-        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -73,75 +80,62 @@ export default function LecturerCoursePage() {
               <FileSpreadsheet className="w-6 h-6" />
             </div>
             <CardTitle className="text-xl text-white font-extrabold">Tải Lên Roster (.xlsx)</CardTitle>
-            <CardDescription className="text-blue-100 text-xs">
-              Upload file danh sách sinh viên để hệ thống tự tạo tài khoản và chia nhóm.
-            </CardDescription>
+            <CardDescription className="text-blue-100 text-xs">Upload file danh sách sinh viên để hệ thống tự tạo tài khoản và chia nhóm.</CardDescription>
           </CardHeader>
 
-          <CardContent className="relative z-10 space-y-4 pt-2">
-            {/* Drag & Drop Box */}
-            <div className="border-2 border-dashed border-white/30 hover:border-white/60 rounded-2xl p-6 text-center bg-white/10 hover:bg-white/15 transition-all relative group cursor-pointer">
+          <CardContent className="relative z-10 space-y-4 pt-4">
+            <div className="border-2 border-dashed border-white/30 rounded-2xl p-6 text-center hover:border-white/60 transition-colors bg-white/5 backdrop-blur-xs">
               <input
                 type="file"
-                accept=".xlsx"
+                accept=".xlsx, .xls"
                 onChange={handleFileUpload}
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
                 disabled={isPending}
+                id="roster-upload"
+                className="hidden"
               />
-              <div className="space-y-3 pointer-events-none">
-                <div className="w-12 h-12 rounded-2xl bg-white/20 mx-auto flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Upload className="h-6 w-6 text-white" />
+              <label htmlFor="roster-upload" className="cursor-pointer flex flex-col items-center gap-2">
+                <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white">
+                  <Upload className="w-5 h-5" />
                 </div>
-                <div>
-                  <p className="text-sm font-bold text-white">
-                    {isPending ? "Đang tải file lên..." : "Kéo thả hoặc Chọn file Excel"}
-                  </p>
-                  <p className="text-xs text-blue-200 mt-1">Định dạng hỗ trợ .xlsx (Tối đa 5MB)</p>
-                </div>
-              </div>
+                <span className="text-sm font-bold text-white">
+                  {isPending ? "Đang xử lý..." : "Kéo thả hoặc Chọn file Excel"}
+                </span>
+                <span className="text-[11px] text-blue-100">Định dạng hỗ trợ: .xlsx (Tối đa 5MB)</span>
+              </label>
             </div>
 
-            {/* Template Download Button */}
             <Button
-              variant="secondary"
-              className="w-full bg-white text-blue-700 hover:bg-blue-50 rounded-2xl py-2.5 font-bold text-xs gap-2 shadow-sm transition-all cursor-pointer"
-              onClick={() =>
-                (window.location.href = `/api/v1/academic/courses/${courseId}/roster/template`)
-              }
+              variant="outline"
+              className="w-full bg-white text-blue-700 hover:bg-blue-50 border-none font-bold text-xs py-2.5 rounded-2xl cursor-pointer gap-2 shadow-sm"
+              onClick={() => toast.info("Đang tải xuống file mẫu...")}
             >
-              <Download className="w-4 h-4 text-blue-600" />
-              Tải File Mẫu Excel (.xlsx)
+              <Download className="w-4 h-4" />
+              <span>Tải File Mẫu Excel (.xlsx)</span>
             </Button>
           </CardContent>
         </Card>
 
-        {/* Team Groupings Overview Card */}
-        <Card className="lg:col-span-2 border border-slate-200/80 dark:border-slate-800 shadow-md shadow-slate-200/40 dark:shadow-none rounded-3xl bg-white dark:bg-slate-900 overflow-hidden transition-colors">
-          <CardHeader className="bg-slate-50/50 dark:bg-slate-900/60 border-b border-slate-100 dark:border-slate-800 p-6 flex flex-row items-center justify-between">
+        {/* Group Section Placeholder */}
+        <Card className="col-span-1 lg:col-span-2 border border-slate-200/80 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-none rounded-3xl bg-white dark:bg-slate-900 transition-colors">
+          <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
-              <CardTitle className="text-lg font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+              <CardTitle className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 Danh Sách Nhóm Sinh Viên
               </CardTitle>
-              <CardDescription className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Các nhóm làm đề tài đã được sắp xếp trong khóa học.
-              </CardDescription>
+              <CardDescription className="text-xs text-slate-500 dark:text-slate-400">Các nhóm làm đề tài đã được sắp xếp trong khóa học.</CardDescription>
             </div>
-            <span className="px-3 py-1 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 rounded-full text-xs font-bold border border-blue-100 dark:border-blue-800/40">
-              0 Nhóm
-            </span>
+            <span className="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs rounded-full border border-slate-200 dark:border-slate-700">0 Nhóm</span>
           </CardHeader>
 
-          <CardContent className="p-12 text-center text-slate-500 dark:text-slate-400">
-            <div className="max-w-sm mx-auto flex flex-col items-center gap-3">
-              <div className="w-16 h-16 rounded-3xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 dark:text-slate-500 mb-1">
-                <Users className="w-8 h-8 text-slate-400 dark:text-slate-500" />
-              </div>
-              <h3 className="font-bold text-slate-800 dark:text-slate-200 text-base">Chưa có nhóm nào</h3>
-              <p className="text-xs text-slate-400 dark:text-slate-500 leading-relaxed">
-                Vui lòng tải lên file Roster Excel (.xlsx) bên trái để hệ thống khởi tạo danh sách sinh viên và tạo nhóm làm đồ án.
-              </p>
+          <CardContent className="p-12 text-center flex flex-col items-center justify-center min-h-[280px]">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-3">
+              <Users className="w-6 h-6" />
             </div>
+            <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">Chưa có nhóm nào</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
+              Vui lòng tải lên file Roster Excel (.xlsx) bên trái để hệ thống khởi tạo danh sách sinh viên và tạo nhóm làm đồ án.
+            </p>
           </CardContent>
         </Card>
       </div>

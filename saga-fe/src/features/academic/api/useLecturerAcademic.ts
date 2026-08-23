@@ -1,14 +1,47 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { axiosClient } from "@/lib/axios";
+import { lecturerAcademicApi } from "./lecturerAcademicApi";
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { axiosClient } from '@/lib/axios';
+export const useLecturerCourses = (page = 0, size = 10, search?: string, semesterId?: string) => {
+  return useQuery({
+    queryKey: ["lecturer-courses", page, size, search, semesterId],
+    queryFn: () => lecturerAcademicApi.getLecturerCourses(page, size, search, semesterId),
+  });
+};
+
+export const useCourseTeams = (courseId: string, page = 0, size = 10, search?: string) => {
+  return useQuery({
+    queryKey: ["course-teams", courseId, page, size, search],
+    queryFn: () => lecturerAcademicApi.getCourseTeams(courseId, page, size, search),
+    enabled: !!courseId,
+  });
+};
+
+export const useDownloadTeamGroupingTemplate = () => {
+  return useMutation({
+    mutationFn: (courseId: string) => lecturerAcademicApi.downloadTeamGroupingTemplate(courseId),
+  });
+};
+
+export const useImportTeams = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ courseId, file }: { courseId: string; file: File }) =>
+      lecturerAcademicApi.importTeams(courseId, file),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["course-teams", variables.courseId] });
+      queryClient.invalidateQueries({ queryKey: ["lecturer-courses"] });
+    },
+  });
+};
 
 export const useCourseRoster = (courseId: string) => {
   return useQuery({
-    queryKey: ['roster', courseId],
+    queryKey: ["roster", courseId],
     queryFn: async () => {
       // Stub
       return [];
-    }
+    },
   });
 };
 
@@ -17,16 +50,18 @@ export const useImportRoster = () => {
   return useMutation({
     mutationFn: async ({ courseId, file }: { courseId: string; file: File }) => {
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append("file", file);
       const { data } = await axiosClient.post(`/academic/courses/${courseId}/roster/import`, formData, {
         headers: {
-          'Content-Type': 'multipart/form-data',
+          "Content-Type": "multipart/form-data",
         },
       });
       return data;
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['roster', variables.courseId] });
-    }
+      queryClient.invalidateQueries({ queryKey: ["roster", variables.courseId] });
+      queryClient.invalidateQueries({ queryKey: ["course-teams", variables.courseId] });
+      queryClient.invalidateQueries({ queryKey: ["lecturer-courses"] });
+    },
   });
 };

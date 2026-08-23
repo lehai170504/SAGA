@@ -49,7 +49,7 @@ export const useAuth = () => {
     if (normalizedRole === 'ADMIN') {
       router.push('/admin/academic');
     } else if (normalizedRole === 'LECTURER') {
-      router.push('/lecturer/courses/default');
+      router.push('/lecturer/courses');
     } else {
       router.push('/');
     }
