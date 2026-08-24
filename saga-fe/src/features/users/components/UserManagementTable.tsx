@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useAdminUsers, useAdminStudents, useAdminLecturers } from "../api/useUserAdmin";
+import { useAdminUsers } from "../api/useUserAdmin";
 import { UserStatusDropdown } from "./UserStatusDropdown";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -11,14 +11,11 @@ import {
   Users,
   GraduationCap,
   Briefcase,
-  RefreshCw,
   ChevronLeft,
   ChevronRight,
   Sparkles,
   Filter,
-  CheckCircle2,
   XCircle,
-  MoreVertical,
   X,
 } from "lucide-react";
 
@@ -29,39 +26,20 @@ interface UserManagementTableProps {
   apiType?: "ALL" | "STUDENTS" | "LECTURERS";
 }
 
-export function UserManagementTable({ title, description, fixedRole, apiType = "ALL" }: UserManagementTableProps) {
+export function UserManagementTable({ title, description, fixedRole }: UserManagementTableProps) {
   const [page, setPage] = useState(0);
   const [size] = useState(10);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [role, setRole] = useState<string>(fixedRole || "");
 
-  const isStudentsApi = apiType === "STUDENTS";
-  const isLecturersApi = apiType === "LECTURERS";
-  const isUsersApi = apiType === "ALL";
-
-  const usersQuery = useAdminUsers(
-    { page, size, search, status, role: fixedRole || role },
-    { enabled: isUsersApi }
-  );
-
-  const studentsQuery = useAdminStudents(
-    { page, size, search, status },
-    { enabled: isStudentsApi }
-  );
-
-  const lecturersQuery = useAdminLecturers(
-    { page, size, search, status },
-    { enabled: isLecturersApi }
-  );
-
-  const activeQuery = isStudentsApi
-    ? studentsQuery
-    : isLecturersApi
-    ? lecturersQuery
-    : usersQuery;
-
-  const { data: pageData, isLoading, isError, isFetching, refetch } = activeQuery;
+  const { data: pageData, isLoading, isError, refetch } = useAdminUsers({
+    page,
+    size,
+    search,
+    status,
+    role: fixedRole || role,
+  });
 
   const displayUsers = pageData?.content?.filter(
     (u) => u.role?.toUpperCase() !== "ADMIN"
@@ -89,36 +67,6 @@ export function UserManagementTable({ title, description, fixedRole, apiType = "
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-full">
             {userRole || "Thành viên"}
-          </span>
-        );
-    }
-  };
-
-  const getStatusBadge = (userStatus?: string) => {
-    switch (userStatus?.toUpperCase()) {
-      case "ACTIVE":
-        return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 rounded-full border border-emerald-200/60 dark:border-emerald-800/40">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            Đang hoạt động
-          </span>
-        );
-      case "INACTIVE":
-      case "BLOCKED":
-        return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-full border border-rose-200/60 dark:border-rose-800/40">
-            <span className="h-2 w-2 rounded-full bg-rose-500"></span>
-            Tạm khóa
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-full">
-            <span className="h-2 w-2 rounded-full bg-slate-400"></span>
-            {userStatus || "Hoạt động"}
           </span>
         );
     }
@@ -153,7 +101,7 @@ export function UserManagementTable({ title, description, fixedRole, apiType = "
       </div>
 
       {/* KPI Stats Summary Cards (Only show on Main All-Users page) */}
-      {!fixedRole && apiType === "ALL" && (
+      {!fixedRole && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-4 hover:shadow-md transition-all">
             <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold shadow-xs border border-indigo-100 dark:border-indigo-800/40 shrink-0">
@@ -329,6 +277,7 @@ export function UserManagementTable({ title, description, fixedRole, apiType = "
                       <div className="flex items-center gap-3.5">
                         <div className="relative shrink-0">
                           {user.picture ? (
+                            // eslint-disable-next-line @next/next/no-img-element
                             <img
                               src={user.picture}
                               alt={user.name || "User Avatar"}

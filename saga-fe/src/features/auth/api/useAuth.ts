@@ -49,7 +49,7 @@ export const useAuth = () => {
     if (normalizedRole === 'ADMIN') {
       router.push('/admin/academic');
     } else if (normalizedRole === 'LECTURER') {
-      router.push('/lecturer/courses/default');
+      router.push('/lecturer/courses');
     } else {
       router.push('/');
     }
@@ -96,8 +96,9 @@ export const useAuth = () => {
         handleRedirect(userRole);
       }
     },
-    onError: (error: any) => {
-      const message = error.response?.data?.message || 'Đăng nhập thất bại!';
+    onError: (error: unknown) => {
+      const apiErr = error as { response?: { data?: { message?: string } } };
+      const message = apiErr.response?.data?.message || 'Đăng nhập thất bại!';
       toast.error(message);
     }
   });

@@ -18,9 +18,9 @@ axiosClient.interceptors.request.use((config) => {
 });
 
 let isRefreshing = false;
-let failedQueue: Array<{ resolve: (token: string) => void; reject: (err: any) => void }> = [];
+let failedQueue: Array<{ resolve: (token: string) => void; reject: (err: unknown) => void }> = [];
 
-const processQueue = (error: any, token: string | null = null) => {
+const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue.forEach((prom) => {
     if (error) {
       prom.reject(error);
@@ -43,6 +43,7 @@ axiosClient.interceptors.response.use(
         if (originalRequest.url?.includes('/auth/refresh') || !refreshToken) {
           localStorage.removeItem('accessToken');
           localStorage.removeItem('refreshToken');
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           window.location.href = '/login';
           return Promise.reject(error);
         }
@@ -86,6 +87,7 @@ axiosClient.interceptors.response.use(
           processQueue(refreshErr, null);
           localStorage.removeItem('accessToken');
           localStorage.removeItem('refreshToken');
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           window.location.href = '/login';
           return Promise.reject(refreshErr);
         } finally {

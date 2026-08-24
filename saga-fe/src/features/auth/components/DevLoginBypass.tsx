@@ -3,23 +3,20 @@
 
 import { Button } from '@/components/ui/button';
 import { axiosClient } from '@/lib/axios';
-import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
 export const DevLoginBypass = () => {
-  const router = useRouter();
-
   const devLogin = async (role: string) => {
     try {
       const { data } = await axiosClient.get(`/auth/dev-login?role=${role}`);
       if (data.data?.accessToken) {
         localStorage.setItem('accessToken', data.data.accessToken);
         toast.success(`Logged in as ${role}`);
-        
+
         // Force reload to apply auth state globally if using contexts
-        window.location.href = role === 'ADMIN' ? '/admin/academic' : '/lecturer/courses/default';
+        window.location.href = role === 'ADMIN' ? '/admin/academic' : '/lecturer/courses';
       }
-    } catch (err) {
+    } catch {
       toast.error('Dev login failed');
     }
   };

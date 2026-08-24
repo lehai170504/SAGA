@@ -24,8 +24,9 @@ export const UserStatusDropdown = ({ userId, currentStatus }: UserStatusDropdown
     try {
       await updateStatus({ userId, status: newStatus });
       toast.success(`Đã cập nhật trạng thái người dùng thành công.`);
-    } catch (err: any) {
-      const msg = err?.response?.data?.message || "Không thể cập nhật trạng thái người dùng.";
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { data?: { message?: string } } };
+      const msg = apiErr?.response?.data?.message || "Không thể cập nhật trạng thái người dùng.";
       toast.error(msg);
     }
   };
