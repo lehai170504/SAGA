@@ -1,9 +1,28 @@
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/features/auth/api/useAuth";
 import { GoogleLoginButton } from "@/features/auth/components/GoogleLoginButton";
 import { LocalLoginForm } from "@/features/auth/components/LocalLoginForm";
 import { Shield, Sparkles, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 export default function LoginPage() {
+  const router = useRouter();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (user?.role) {
+      const role = user.role.toUpperCase();
+      if (role === "ADMIN") {
+        router.replace("/admin/audit-logs");
+      } else if (role === "LECTURER") {
+        router.replace("/lecturer/courses");
+      }
+    }
+  }, [user, router]);
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 p-4 relative overflow-hidden selection:bg-indigo-500 selection:text-white transition-colors duration-300">
       {/* Back to Home Button */}

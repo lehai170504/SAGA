@@ -139,4 +139,12 @@ export const lecturerAcademicApi = {
     );
     return data.data;
   },
+
+  updateTeamLeader: async (courseId: string, teamId: string, newLeaderStudentId: string) => {
+    const { data } = await axiosClient.put<ApiResponse<void>>(
+      `/courses/${courseId}/teams/${teamId}/leader`,
+      { newLeaderStudentId }
+    );
+    return data.data;
+  },
 };

@@ -1,8 +1,27 @@
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/features/auth/api/useAuth";
 import { Header } from "@/components/Header";
 import Link from "next/link";
 import { Sparkles, ArrowRight, Activity, Network, ShieldCheck } from "lucide-react";
 
 export default function LandingPage() {
+  const router = useRouter();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (user?.role) {
+      const role = user.role.toUpperCase();
+      if (role === "ADMIN") {
+        router.replace("/admin/audit-logs");
+      } else if (role === "LECTURER") {
+        router.replace("/lecturer/courses");
+      }
+    }
+  }, [user, router]);
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-blue-200 dark:selection:bg-blue-900 transition-colors duration-300">
       <Header />

@@ -84,26 +84,26 @@ export function ProfileModal({ isOpen, onOpenChange, defaultTab = "info" }: Prof
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl overflow-hidden p-0 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-2xl bg-white dark:bg-slate-900 transition-colors">
         {/* Header Modal */}
-        <div className="p-6 pb-0 bg-slate-900 dark:bg-slate-950 text-white relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-48 h-48 bg-indigo-500/20 rounded-full blur-2xl pointer-events-none" />
+        <div className="p-6 pb-0 bg-gradient-to-r from-indigo-50/90 via-blue-50/80 to-indigo-50/90 dark:from-slate-950 dark:via-indigo-950/90 dark:to-slate-950 text-slate-900 dark:text-white border-b border-indigo-100/80 dark:border-slate-800 relative overflow-hidden transition-colors duration-300">
+          <div className="absolute top-0 right-0 w-48 h-48 bg-indigo-500/10 dark:bg-indigo-500/20 rounded-full blur-2xl pointer-events-none" />
 
           <DialogHeader className="mb-4 relative z-10">
-            <DialogTitle className="text-xl font-extrabold text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-indigo-400" />
+            <DialogTitle className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               {isStudent ? "Hồ Sơ & Cài Đặt Tích Hợp" : "Hồ Sơ Cá Nhân"}
             </DialogTitle>
           </DialogHeader>
 
           {/* Navigation Tabs */}
           {isStudent && (
-            <div className="flex gap-2 border-b border-slate-800 relative z-10">
+            <div className="flex gap-2 border-b border-indigo-100 dark:border-slate-800 relative z-10">
               <button
                 type="button"
                 onClick={() => setActiveTab("info")}
                 className={`flex items-center gap-2 px-4 py-3 text-xs font-bold transition-all cursor-pointer rounded-t-xl border-b-2 ${
                   activeTab === "info"
-                    ? "border-indigo-400 text-indigo-400 bg-slate-800/80"
-                    : "border-transparent text-slate-400 hover:text-slate-200"
+                    ? "border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 bg-white/80 dark:bg-slate-800/80 shadow-2xs"
+                    : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
                 }`}
               >
                 <User className="w-4 h-4" />
@@ -114,12 +114,12 @@ export function ProfileModal({ isOpen, onOpenChange, defaultTab = "info" }: Prof
                 onClick={() => setActiveTab("settings")}
                 className={`flex items-center gap-2 px-4 py-3 text-xs font-bold transition-all cursor-pointer rounded-t-xl border-b-2 ${
                   activeTab === "settings"
-                    ? "border-indigo-400 text-indigo-400 bg-slate-800/80"
-                    : "border-transparent text-slate-400 hover:text-slate-200"
+                    ? "border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 bg-white/80 dark:bg-slate-800/80 shadow-2xs"
+                    : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
                 }`}
               >
                 <Settings className="w-4 h-4" />
-                <span>Cài đặt & Tích hợp</span>
+                <span>Tích hợp Jira & GitHub</span>
               </button>
             </div>
           )}
@@ -130,30 +130,30 @@ export function ProfileModal({ isOpen, onOpenChange, defaultTab = "info" }: Prof
           {activeTab === "info" && (
             <div className="space-y-6 animate-in fade-in-50 duration-150">
               {/* Profile Card Banner */}
-              <div className="flex flex-col sm:flex-row items-center gap-5 p-5 rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-36 h-36 bg-indigo-500/20 rounded-full blur-xl pointer-events-none" />
+              <div className="flex flex-col sm:flex-row items-center gap-5 p-5 rounded-3xl bg-gradient-to-r from-indigo-50/90 via-blue-50/80 to-indigo-50/90 dark:from-slate-900 dark:via-indigo-950 dark:to-slate-900 text-slate-900 dark:text-white border border-indigo-100/80 dark:border-slate-800 shadow-md relative overflow-hidden transition-colors duration-300">
+                <div className="absolute top-0 right-0 w-36 h-36 bg-indigo-500/10 dark:bg-indigo-500/20 rounded-full blur-xl pointer-events-none" />
 
                 {user.picture ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={user.picture}
                     alt="Avatar"
-                    className="w-20 h-20 rounded-full shadow-md object-cover ring-4 ring-indigo-500/30 shrink-0"
+                    className="w-20 h-20 rounded-full shadow-md object-cover ring-4 ring-indigo-500/20 dark:ring-indigo-500/30 shrink-0"
                   />
                 ) : (
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-3xl font-black ring-4 ring-indigo-500/30 shadow-md shrink-0">
+                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-3xl font-black ring-4 ring-indigo-500/20 dark:ring-indigo-500/30 shadow-md shrink-0">
                     {user.name?.charAt(0) || user.email?.charAt(0) || "U"}
                   </div>
                 )}
                 <div className="space-y-1 text-center sm:text-left min-w-0">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-0.5 bg-emerald-500/20 text-emerald-300 text-xs font-semibold rounded-full border border-emerald-400/30">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-0.5 bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold rounded-full border border-emerald-200 dark:border-emerald-400/30">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     Tài khoản đã xác thực
                   </span>
-                  <h2 className="text-xl font-extrabold text-white truncate">{user.name || "Chưa cập nhật tên"}</h2>
-                  <p className="text-slate-300 text-xs font-mono truncate">{user.email}</p>
+                  <h2 className="text-xl font-extrabold text-slate-900 dark:text-white truncate">{user.name || "Chưa cập nhật tên"}</h2>
+                  <p className="text-slate-600 dark:text-slate-300 text-xs font-mono truncate">{user.email}</p>
                   <div className="pt-1">
-                    <span className="inline-block px-3 py-1 bg-indigo-500/30 text-indigo-200 text-xs font-bold rounded-full border border-indigo-400/30">
+                    <span className="inline-block px-3 py-1 bg-indigo-100 dark:bg-indigo-500/30 text-indigo-700 dark:text-indigo-200 text-xs font-bold rounded-full border border-indigo-200 dark:border-indigo-400/30">
                       Vai trò: {getRoleLabel(user.role)}
                     </span>
                   </div>

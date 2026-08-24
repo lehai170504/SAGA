@@ -47,7 +47,7 @@ export const useAuth = () => {
   const handleRedirect = (role?: string) => {
     const normalizedRole = role?.toUpperCase();
     if (normalizedRole === 'ADMIN') {
-      router.push('/admin/academic');
+      router.push('/admin/audit-logs');
     } else if (normalizedRole === 'LECTURER') {
       router.push('/lecturer/courses');
     } else {

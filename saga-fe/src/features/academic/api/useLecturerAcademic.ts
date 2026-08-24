@@ -123,3 +123,15 @@ export const useSendTeamAiPrompt = () => {
       lecturerAcademicApi.getTeamAiProgressReport(teamId, promptText),
   });
 };
+
+export const useUpdateTeamLeader = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ courseId, teamId, newLeaderStudentId }: { courseId: string; teamId: string; newLeaderStudentId: string }) =>
+      lecturerAcademicApi.updateTeamLeader(courseId, teamId, newLeaderStudentId),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["team-details", variables.courseId, variables.teamId] });
+      queryClient.invalidateQueries({ queryKey: ["course-teams", variables.courseId] });
+    },
+  });
+};

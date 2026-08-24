@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 import { CourseTeam } from "@/features/academic/types";
-import { useTeamDetails, useTeamMetrics } from "@/features/academic/api/useLecturerAcademic";
+import {
+  useTeamDetails,
+  useTeamMetrics,
+  useUpdateTeamLeader,
+} from "@/features/academic/api/useLecturerAcademic";
 import { TeamTasksSubList } from "./TeamTasksSubList";
 import { TeamCommitsSubList } from "./TeamCommitsSubList";
 import { TeamAiProgressSubList } from "./TeamAiProgressSubList";
@@ -15,7 +19,9 @@ import {
   GitBranch,
   Sparkles,
   Crown,
+  Loader2,
 } from "lucide-react";
+import { toast } from "sonner";
 
 export function ExpandableTeamCard({
   courseId,
@@ -26,9 +32,29 @@ export function ExpandableTeamCard({
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeTab, setActiveTab] = useState<"members" | "tasks" | "commits" | "ai-report">("members");
+  const [updatingLeaderStudentId, setUpdatingLeaderStudentId] = useState<string | null>(null);
 
   const { data: teamDetails, isLoading } = useTeamDetails(courseId, team.id, isExpanded);
   const { data: metricsData } = useTeamMetrics(team.id, isExpanded);
+  const { mutateAsync: updateTeamLeader, isPending: isUpdatingLeader } = useUpdateTeamLeader();
+
+  const handleSetLeader = async (studentId: string, studentName: string) => {
+    try {
+      setUpdatingLeaderStudentId(studentId);
+      await updateTeamLeader({
+        courseId,
+        teamId: team.id,
+        newLeaderStudentId: studentId,
+      });
+      toast.success(`Đã bổ nhiệm ${studentName || "sinh viên"} làm Nhóm Trưởng mới!`);
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { data?: { message?: string } } };
+      const msg = apiErr?.response?.data?.message || "Không thể cập nhật Nhóm Trưởng mới.";
+      toast.error(msg);
+    } finally {
+      setUpdatingLeaderStudentId(null);
+    }
+  };
 
   const teamDisplayName = team.name
     ? team.name.toLowerCase().startsWith("nhóm")
@@ -208,6 +234,7 @@ export function ExpandableTeamCard({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {teamDetails.members?.map((mem) => {
                     const isLeader = teamDetails.leaderId === mem.id;
+                    const isThisStudentUpdating = updatingLeaderStudentId === mem.id;
                     return (
                       <div
                         key={mem.id}
@@ -247,7 +274,24 @@ export function ExpandableTeamCard({
                           </div>
                         </div>
 
-                        <div className="shrink-0 text-right">
+                        <div className="shrink-0 flex items-center gap-2 text-right">
+                          {!isLeader && (
+                            <button
+                              type="button"
+                              onClick={() => handleSetLeader(mem.id, mem.name)}
+                              disabled={isUpdatingLeader}
+                              title="Bổ nhiệm sinh viên này làm Leader nhóm"
+                              className="px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-500 hover:text-white text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/40 flex items-center gap-1 transition-all cursor-pointer disabled:opacity-50"
+                            >
+                              {isThisStudentUpdating ? (
+                                <Loader2 className="w-3 h-3 animate-spin text-amber-600" />
+                              ) : (
+                                <Crown className="w-3 h-3 text-amber-500 hover:text-white" />
+                              )}
+                              <span>Chọn Leader</span>
+                            </button>
+                          )}
+
                           <span
                             className={`px-2 py-0.5 font-bold rounded-md text-[10px] border ${mem.status?.toUpperCase() === "INACTIVE"
                               ? "bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200/60 dark:border-rose-800/40"

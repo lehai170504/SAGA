@@ -16,7 +16,6 @@ import {
   School,
   Calendar,
   Loader2,
-  ChevronDown,
   X,
 } from "lucide-react";
 import {
@@ -42,7 +41,7 @@ export default function LecturerRosterPage() {
 
   const [teamPage, setTeamPage] = useState(0);
 
-  const { data: coursesData, isLoading: loadingCourses } = useLecturerCourses();
+  const { data: coursesData } = useLecturerCourses();
   const { mutateAsync: importTeams, isPending: isImporting } = useImportTeams();
   const { mutateAsync: downloadTeamTemplate } = useDownloadTeamGroupingTemplate();
 
@@ -65,12 +64,6 @@ export default function LecturerRosterPage() {
     12,
     teamSearchQuery
   );
-
-  const handleCourseChange = (newCourseId: string) => {
-    setSelectedCourseId(newCourseId);
-    setTeamPage(0);
-    router.push(`/lecturer/roster/${newCourseId}`);
-  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -176,55 +169,32 @@ export default function LecturerRosterPage() {
             </div>
           )}
         </div>
+      </div>
 
-        {/* Action Controls */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 relative z-10 shrink-0">
-          {/* Course Switcher Selector */}
-          {coursesList.length > 0 && (
-            <div className="relative">
-              <select
-                value={selectedCourseId}
-                onChange={(e) => handleCourseChange(e.target.value)}
-                disabled={loadingCourses}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 text-white font-bold text-xs focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer appearance-none pr-9 transition-all"
-              >
-                {coursesList.map((c) => (
-                  <option key={c.id} value={c.id} className="bg-slate-900 text-white font-medium text-xs">
-                    {c.courseCode || c.subjectName} {c.classCode ? `(${c.classCode})` : ""}
-                  </option>
-                ))}
-              </select>
-              <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/70">
-                <ChevronDown className="w-4 h-4" />
-              </div>
-            </div>
+      {/* Action Controls Below Header Banner */}
+      <div className="flex flex-col sm:flex-row items-center justify-end gap-3">
+        <Button
+          type="button"
+          onClick={handleDownloadTemplate}
+          disabled={isDownloading}
+          className="w-full sm:w-auto rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 font-bold text-xs cursor-pointer shadow-xs gap-2 py-2.5 px-4 transition-all"
+        >
+          {isDownloading ? (
+            <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+          ) : (
+            <Download className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           )}
+          <span>Tải Mẫu Chia Nhóm</span>
+        </Button>
 
-          {/* Grouping Excel Template Download Button */}
-          <Button
-            type="button"
-            onClick={handleDownloadTemplate}
-            disabled={isDownloading}
-            className="rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs cursor-pointer shadow-md gap-2"
-          >
-            {isDownloading ? (
-              <Loader2 className="w-4 h-4 animate-spin text-blue-200" />
-            ) : (
-              <Download className="w-4 h-4 text-emerald-300" />
-            )}
-            <span>Tải Mẫu Chia Nhóm</span>
-          </Button>
-
-          {/* Import Grouping Modal Toggle */}
-          <Button
-            type="button"
-            onClick={() => setIsUploadingOpen((prev) => !prev)}
-            className="rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs cursor-pointer shadow-lg shadow-blue-500/25 gap-2"
-          >
-            <FileUp className="w-4 h-4" />
-            <span>Import Nhóm từ Excel</span>
-          </Button>
-        </div>
+        <Button
+          type="button"
+          onClick={() => setIsUploadingOpen((prev) => !prev)}
+          className="w-full sm:w-auto rounded-2xl bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold text-xs cursor-pointer shadow-md shadow-indigo-500/20 gap-2 py-2.5 px-5 transition-all"
+        >
+          <FileUp className="w-4 h-4" />
+          <span>Import Nhóm từ Excel</span>
+        </Button>
       </div>
 
       {/* Expandable Import Grouping Dialog Panel */}
